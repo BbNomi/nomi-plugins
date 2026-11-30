@@ -73,7 +73,17 @@ export async function pack(root){
   throw Error(`Missing or invalid ${kind} entrypoint ${p}`);
  }
  const components=manifest.components??{};
- for(const [kind,entries]of Object.entries(components)){if(!['skills','agents','tools','mcpServers','apps','workflows'].includes(kind)||!Array.isArray(entries))throw Error('Invalid components');for(const entry of entries){const p=typeof entry==='string'?entry:entry.entry;checkComponent(p,kind);if(['apps','mcpServers'].includes(kind)){const config=JSON.parse(files.get(safePath(p)));if(kind==='mcpServers')for(const server of Object.values(config.servers??{})){if(server.command==='node'&&server.args?.[0]&&!server.args[0].startsWith('-'))check(server.args[0]);}function visit(v,key=''){if(typeof v==='string'&&['entry','entryPoint','html','script','path'].includes(key)&&v.startsWith('./')){const local=posix.join(posix.dirname(safePath(p)),v);if(!files.has(local))check(v);}else if(Array.isArray(v))v.forEach(x=>visit(x,key));else if(v&&typeof v==='object')for(const[k,x]of Object.entries(v))visit(x,k);}visit(config);}}}
+ for(const [kind,entries]of Object.entries(components)){if(kind==='desktop'){
+   check(entries);
+   const declaration=JSON.parse(files.get(safePath(entries)));
+   if(declaration.schemaVersion!==1 || !declaration.slots || Array.isArray(declaration.slots) || typeof declaration.slots!=='object')throw Error('Invalid desktop slots');
+   for(const slots of Object.values(declaration.slots)){
+    if(!Array.isArray(slots))throw Error('Invalid desktop slot');
+    for(const slot of slots)for(const field of ['html','image','cover'])if(slot[field]!==undefined)check(slot[field]);
+   }
+   continue;
+  }
+  if(!['skills','agents','tools','mcpServers','apps','workflows'].includes(kind)||!Array.isArray(entries))throw Error('Invalid components');for(const entry of entries){const p=typeof entry==='string'?entry:entry.entry;checkComponent(p,kind);if(['apps','mcpServers'].includes(kind)){const config=JSON.parse(files.get(safePath(p)));if(kind==='mcpServers')for(const server of Object.values(config.servers??{})){if(server.command==='node'&&server.args?.[0]&&!server.args[0].startsWith('-'))check(server.args[0]);}function visit(v,key=''){if(typeof v==='string'&&['entry','entryPoint','html','script','path'].includes(key)&&v.startsWith('./')){const local=posix.join(posix.dirname(safePath(p)),v);if(!files.has(local))check(v);}else if(Array.isArray(v))v.forEach(x=>visit(x,key));else if(v&&typeof v==='object')for(const[k,x]of Object.entries(v))visit(x,k);}visit(config);}}}
  if(manifest.icon&&!manifest.icon.startsWith('data:')&&!manifest.icon.startsWith('https:'))check(manifest.icon);
  const presentation=catalogPresentation(manifest);
  const zip=new JSZip();for(const[p,b]of files)zip.file(`${manifest.name}/${p}`,b,{date:new Date('2000-01-01T00:00:00Z'),unixPermissions:0o100644,createFolders:false});const bytes=await zip.generateAsync({type:'nodebuffer',compression:'DEFLATE',compressionOptions:{level:9},platform:'UNIX'});if(bytes.length>100*1024*1024)throw Error('Archive limit exceeded');return{manifest,presentation,bytes,sha256:digest(bytes),size:bytes.length,componentTypes:Object.entries(components).filter(([,v])=>v.length).map(([k])=>k==='mcpServers'?'mcp':k)};

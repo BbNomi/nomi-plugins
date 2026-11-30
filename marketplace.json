@@ -46,6 +46,33 @@
       "id": "vykor.office-work",
       "category": "productivity",
       "localPath": "plugins/office-work"
+    },
+    {
+      "id": "example.desktop-visuals",
+      "category": "productivity",
+      "source": {
+        "repository": "https://github.com/rzx007/Vykor",
+        "commit": "04b8fbab84de3b13cf9785d3a1860d96530b9097",
+        "path": "skills/create-plugin/templates/desktop-visuals"
+      }
+    },
+    {
+      "id": "example.session-records",
+      "category": "productivity",
+      "source": {
+        "repository": "https://github.com/rzx007/Vykor",
+        "commit": "04b8fbab84de3b13cf9785d3a1860d96530b9097",
+        "path": "examples/plugins/session-records"
+      }
+    },
+    {
+      "id": "example.sidebar-workbench",
+      "category": "productivity",
+      "source": {
+        "repository": "https://github.com/rzx007/Vykor",
+        "commit": "04b8fbab84de3b13cf9785d3a1860d96530b9097",
+        "path": "examples/plugins/sidebar-workbench"
+      }
     }
   ]
 }
