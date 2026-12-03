@@ -1,6 +1,6 @@
 # 正式插件源码
 
-这里存放由插件市场单独分发的正式插件。桌面应用不再附带这些插件的归档，也不提供专门的内置安装入口；用户在“插件 → 浏览市场”选择安装。已有安装、授权和插件数据继续保留。
+这里存放由插件市场单独分发的 5 个正式插件。桌面应用不再附带这些插件的归档，也不提供专门的内置安装入口；用户在“插件 → 浏览市场”选择安装。已有安装、授权和插件数据继续保留。
 
 | 目录 | 用途 | 构建入口 |
 | --- | --- | --- |
@@ -8,14 +8,9 @@
 | [excalidraw](./excalidraw/README.md) | 对话侧栏画板、自动保存、引用选区和导出 | `npm run build` |
 | [knowledge-work](./knowledge-work/README.md) | 研究、资料整理和写作 | `npm run build` |
 | [office-work](./office-work/README.md) | Word、Excel、PPT 文档操作 | `npm run build` |
-| [github](./github/README.md) | GitHub 工作流技能 | 直接打包 |
-| [text-inspector](./text-inspector/) | 文本检查示例 | `npm run build` |
-| [notes-app](./notes-app/) | 便笺应用示例 | `npm run build` |
-| [desktop-visuals](./desktop-visuals/README.md) | 桌面视觉扩展示例 | 打包 `ui/` 中的离线页面 |
-| [session-records](./session-records/README.md) | 会话记录示例 | 打包 `ui/` 中的离线页面 |
-| [sidebar-workbench](./sidebar-workbench/README.md) | 侧栏工作台示例 | 打包 `ui/` 中的离线页面 |
+| [github](./github/README.md) | GitHub 工作流技能 | `npm run build` |
 
-每个插件在 `.bobannomi-plugin/plugin.json` 声明身份、版本、入口和权限，许可证随插件分发。需要 npm 构建的插件也有依赖锁和检查命令。新增本仓官方插件放在这里，并在根 `marketplace.json` 写 `localPath: "plugins/<name>"`；插件 ID 保持稳定。当前插件和教学示例均在本仓维护。插件后端、界面、Skill 和测试随对应插件维护，不放入桌面宿主代码。
+每个插件在 `.bobannomi-plugin/plugin.json` 声明身份、版本、入口和权限，许可证随插件分发。需要 npm 构建的插件也有依赖锁和检查命令。新增本仓官方插件放在这里，并在根 `marketplace.json` 写 `localPath: "plugins/<name>"`；插件 ID 保持稳定。插件后端、界面、Skill 和测试随对应插件维护，不放入桌面宿主代码。
 
 ## 发布与状态
 
@@ -27,13 +22,8 @@
 
 ## 迁入记录
 
-这些插件自下表记录的提交迁入，原有许可证随各插件保留。后续代码修改、版本和发布均由本仓维护。
+GitHub 工作流插件自下表记录的提交迁入，原有许可证随插件保留。后续代码修改、版本和发布均由本仓维护。
 
 | 本仓目录 | 原始仓库 | 原始提交 | 原始目录 |
 | --- | --- | --- | --- |
 | `plugins/github` | `rzx007/vykor-plugin-github` | `49a3da416fa8bbbdb25e075ac9c6ac0045485e79` | `plugins/github` |
-| `plugins/text-inspector` | `rzx007/Vykor` | `31698bb39a176b26848ab963688e8ff25d61f8fe` | `examples/plugins/text-inspector` |
-| `plugins/notes-app` | `rzx007/Vykor` | `4f89771d4d578ba8412d736d346a1a0f454cdaac` | `examples/plugins/notes-app` |
-| `plugins/desktop-visuals` | `rzx007/Vykor` | `04b8fbab84de3b13cf9785d3a1860d96530b9097` | `skills/create-plugin/templates/desktop-visuals` |
-| `plugins/session-records` | `rzx007/Vykor` | `04b8fbab84de3b13cf9785d3a1860d96530b9097` | `examples/plugins/session-records` |
-| `plugins/sidebar-workbench` | `rzx007/Vykor` | `04b8fbab84de3b13cf9785d3a1860d96530b9097` | `examples/plugins/sidebar-workbench` |

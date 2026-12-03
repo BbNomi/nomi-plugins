@@ -16,16 +16,6 @@
       "localPath": "plugins/excalidraw"
     },
     {
-      "id": "example.text-inspector",
-      "category": "development",
-      "localPath": "plugins/text-inspector"
-    },
-    {
-      "id": "example.notes-app",
-      "category": "productivity",
-      "localPath": "plugins/notes-app"
-    },
-    {
       "id": "vykor.knowledge-work",
       "category": "productivity",
       "localPath": "plugins/knowledge-work"
@@ -34,21 +24,6 @@
       "id": "vykor.office-work",
       "category": "productivity",
       "localPath": "plugins/office-work"
-    },
-    {
-      "id": "example.desktop-visuals",
-      "category": "productivity",
-      "localPath": "plugins/desktop-visuals"
-    },
-    {
-      "id": "example.session-records",
-      "category": "productivity",
-      "localPath": "plugins/session-records"
-    },
-    {
-      "id": "example.sidebar-workbench",
-      "category": "productivity",
-      "localPath": "plugins/sidebar-workbench"
     }
   ]
 }
