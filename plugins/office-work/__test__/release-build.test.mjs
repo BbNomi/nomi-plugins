@@ -52,7 +52,7 @@ test('a separate plugin checkout prepares releases from its own engine source', 
   const { dir } = await fixture(t);
   const source = fileURLToPath(new URL('..', import.meta.url));
   await assert.doesNotReject(() => access(join(source, 'tools/office-engine.mjs')), 'the plugin must own its engine source');
-  for (const path of ['scripts', 'tools', 'licenses', 'vendor', '.vykor-plugin', 'LICENSE', 'package.json']) {
+  for (const path of ['scripts', 'tools', 'licenses', 'vendor', '.bobannomi-plugin', 'LICENSE', 'package.json']) {
     await cp(join(source, path), join(dir, path), { recursive: true });
   }
   // Keep the actual engine implementation; only substitute the checksums so tiny

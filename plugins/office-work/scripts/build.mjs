@@ -62,7 +62,7 @@ export async function ensureVerifiedBinary({ name, sha256, version, binDir, cach
 export async function prepareRelease({ pluginRoot = defaultRoot } = {}) {
   await verifyOfficialSkills(pluginRoot);
   for (const file of ['LICENSE', 'licenses/OFFICECLI-LICENSE', 'licenses/ORKAS-LICENSE']) await readFile(join(pluginRoot, file));
-  const manifest = JSON.parse(await readFile(join(pluginRoot, '.vykor-plugin/plugin.json'), 'utf8'));
+  const manifest = JSON.parse(await readFile(join(pluginRoot, '.bobannomi-plugin/plugin.json'), 'utf8'));
   const metadata = JSON.parse(await readFile(join(pluginRoot, 'package.json'), 'utf8'));
   if (manifest.version !== metadata.version) throw Error('Plugin and package versions differ');
   const cacheDir = join(process.env.OFFICECLI_CACHE_DIR || join(homedir(), '.cache/vykor-officecli'), 'v' + OFFICE_VERSION);

@@ -3,7 +3,7 @@
   "id": "example.desktop-visuals",
   "name": "desktop-visuals",
   "displayName": "狐狸桌面",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "license": "MIT",
   "components": {
     "desktop": "./ui/desktop.json"

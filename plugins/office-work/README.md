@@ -1,6 +1,6 @@
 # office-work：办公文档
 
-版本 0.12.4，通过 Vykor 插件市场独立构建和分发，插件 ID 保持 `vykor.office-work`。在市场中找到“办公文档”并按应用展示的权限列表安装，也可导入市场生成的 ZIP。同 ID 安装用于更新；原有 dataDir、检查历史和启用状态沿用宿主的更新规则，构建不会接触这些运行数据。
+版本 0.12.5，通过 Nomi 插件市场独立构建和分发，插件 ID 保持 `vykor.office-work`。在市场中找到“办公文档”并按应用展示的权限列表安装，也可导入市场生成的 ZIP。同 ID 安装用于更新；原有 dataDir、检查历史和启用状态沿用宿主的更新规则，构建不会接触这些运行数据。
 
 主 Agent 与工作 Agent 均先加载 `office-work-entry`，再加载官方基础与对应格式 Skill。入口说明工具尚未暴露时通过 ToolSearch 查找 OfficeCLI，并在下一次请求调用；不可用时停止，不通过 Shell 调用全局引擎。官方 Skill 原文保持不变。
 
@@ -36,7 +36,7 @@ npm test
 
 ## 目录导航
 
-- [插件清单](.vykor-plugin/plugin.json)：工具入口、权限、角色与技能目录。
+- [插件清单](.bobannomi-plugin/plugin.json)：工具入口、权限、角色与技能目录。
 - [构建与校验脚本](scripts/README.md)：六平台发行准备、缓存、归档内官方技能检查及离线测试入口。
 - [工具实现](tools/README.md)：文件限制、工作副本、原生命令、预览与检查历史。
 - `agents/` 与 `skills/office-work-entry/`：主助手和专家的调用说明；`vendor/officecli/`：固定上游技能原文和来源摘要。

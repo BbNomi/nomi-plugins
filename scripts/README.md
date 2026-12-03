@@ -10,7 +10,7 @@
 | `checkouts.mjs` | 按仓库与提交创建外部检出，验证目录边界，并在本次构建后清理全部临时目录 |
 | `lib.mjs` | 收录与公开来源校验；来源路径须为客户端接受的真实子目录，组件入口另按原规则检查；许可证、归档限额和确定性 ZIP |
 | `provenance.mjs` | 记录 HEAD、工作区预览状态和索引摘要；发布时核对 main CI 及实际提交 |
-| `verify.mjs` | 验证构建凭据、公开索引、归档摘要、大小和组件清单 |
+| `verify.mjs` | 验证构建凭据、公开索引、归档摘要、大小及 `.bobannomi-plugin/plugin.json` |
 | `check-publish.mjs` | 只读检查发布条件，不调用 GitHub |
 | `publish.mjs` | 先检查发布条件，再上传不可变 Release；已发布版本仅接受相同摘要 |
 

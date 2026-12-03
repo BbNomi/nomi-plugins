@@ -3,7 +3,7 @@
   "id": "example.session-records",
   "name": "session-records",
   "displayName": "会话记录助手",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "license": "MIT",
   "components": { "desktop": "./ui/desktop.json" },
   "permissions": {

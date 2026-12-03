@@ -4,7 +4,7 @@
 
 检查规则按需展开；无问题时直接显示无需修复。协作优先使用“引用到聊天”，直接发送收在“更多协作操作”中。编辑后旧问题选择失效；新的工具结果会保留当前编辑，只有明确点击“替换当前文本，查看新结果”才替换草稿。
 
-入口由 `.vykor-plugin/plugin.json` 显式声明：`skills/check-text/SKILL.md` 提供调用指引，`agents/reviewer.md` 提供插件 Agent `example.text-inspector:reviewer`，`references/rules.md` 解释检查规则，`tools/index.mjs` 提供全局工具名 `TextInspectorCheck`。
+入口由 `.bobannomi-plugin/plugin.json` 显式声明：`skills/check-text/SKILL.md` 提供调用指引，`agents/reviewer.md` 提供插件 Agent `example.text-inspector:reviewer`，`references/rules.md` 解释检查规则，`tools/index.mjs` 提供全局工具名 `TextInspectorCheck`。
 
 输入示例：
 

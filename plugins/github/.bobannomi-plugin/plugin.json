@@ -3,7 +3,7 @@
   "id": "dev.vykor.github",
   "name": "github",
   "displayName": "GitHub",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "使用 GitHub CLI 管理仓库、PR、Issue、Release 和 Actions，先核对账号与目标，再按授权执行。",
   "author": {
     "name": "rzx007",

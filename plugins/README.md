@@ -15,7 +15,7 @@
 | [session-records](./session-records/README.md) | 会话记录示例 | 打包 `ui/` 中的离线页面 |
 | [sidebar-workbench](./sidebar-workbench/README.md) | 侧栏工作台示例 | 打包 `ui/` 中的离线页面 |
 
-每个插件有独立清单和许可证。需要 npm 构建的插件也有依赖锁和检查命令。新增本仓官方插件放在这里，并在根 `marketplace.json` 写 `localPath: "plugins/<name>"`；插件 ID 保持稳定。当前插件和教学示例均在本仓维护。插件后端、界面、Skill 和测试随对应插件维护，不放入桌面宿主代码。
+每个插件在 `.bobannomi-plugin/plugin.json` 声明身份、版本、入口和权限，许可证随插件分发。需要 npm 构建的插件也有依赖锁和检查命令。新增本仓官方插件放在这里，并在根 `marketplace.json` 写 `localPath: "plugins/<name>"`；插件 ID 保持稳定。当前插件和教学示例均在本仓维护。插件后端、界面、Skill 和测试随对应插件维护，不放入桌面宿主代码。
 
 ## 发布与状态
 

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "example.notes-app",
   "name": "notes-app",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "license": "MIT",
   "displayName": "Notes",
   "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3QgeD0iMTIiIHk9IjciIHdpZHRoPSI0MCIgaGVpZ2h0PSI1MCIgcng9IjkiIGZpbGw9IiNlZWYyZmYiIHN0cm9rZT0iIzRmNDZlNSIgc3Ryb2tlLXdpZHRoPSIzIi8+PHBhdGggZD0iTTggMThoOE04IDI4aDhNOCAzOGg4TTggNDhoOE0yNCAyMmgxN00yNCAzMWgxN00yNCA0MGgxMSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNjM2NmYxIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==",

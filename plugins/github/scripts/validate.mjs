@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process';
 
 const root=await realpath(fileURLToPath(new URL('..',import.meta.url)));
 const json=async path=>JSON.parse(await readFile(join(root,path),'utf8'));
-const manifest=await json('.vykor-plugin/plugin.json'),pkg=await json('package.json'),lock=await json('package-lock.json');
+const manifest=await json('.bobannomi-plugin/plugin.json'),pkg=await json('package.json'),lock=await json('package-lock.json');
 assert.equal(manifest.schemaVersion,1);assert.equal(manifest.id,'dev.vykor.github');assert.equal(manifest.name,'github');
 assert.match(manifest.version,/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/);
 assert.equal(manifest.version,pkg.version);assert.equal(manifest.version,lock.version);assert.equal(manifest.version,lock.packages[''].version);

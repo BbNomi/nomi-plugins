@@ -11,12 +11,12 @@
   "plugins": [{
     "id": "example.notes-app",
     "name": "notes-app",
-    "version": "1.0.3",
+    "version": "1.0.4",
     "license": "MIT",
     "category": "productivity",
     "componentTypes": ["mcp", "apps"],
     "artifact": {
-      "url": "https://github.com/BbNomi/nomi-plugins/releases/download/notes-app-v1.0.3/notes-app-1.0.3.zip",
+      "url": "https://github.com/BbNomi/nomi-plugins/releases/download/notes-app-v1.0.4/notes-app-1.0.4.zip",
       "sha256": "<64 lowercase hex characters from actual ZIP>",
       "size": 12345
     },
@@ -40,4 +40,4 @@
 
 官方插件从 Git 已跟踪和未忽略的新文件创建干净临时快照，忽略的旧构建输出不进入快照。`dist/build-provenance.json` 独立记录 `schemaVersion: 1`、市场仓库、实际 `commit`、布尔值 `preview` 及 `catalogSha256`。工作区开始或结束时不干净即为预览，提交字段仍记录真实 HEAD；预览不声称未提交文件已存在于该提交，且禁止发布。该文件随内部 CI 构建产物传递，不部署到公开 Pages，也不改变宿主公开索引解析。发布前验证凭据、索引摘要、干净检出及 main 分支 CI 的实际 SHA；PR 和非 main 手动运行均不能发布。
 
-插件仍须声明实际许可证并附带非空 LICENSE 文件。原有路径、组件入口、5000 个文件、100 MiB 压缩大小和 250 MiB 解压总量限制保持不变。PR 仅在无密钥、token 只读的构建任务中执行第三方源码并验证产物；PR 不发布，合并 main 后才由市场发布工作流推送 Release 与 Pages 索引。
+插件目录和发布 ZIP 内使用唯一的 `.bobannomi-plugin/plugin.json`。清单须声明实际许可证，并附带非空 `LICENSE` 文件。原有路径、组件入口、5000 个文件、100 MiB 压缩大小和 250 MiB 解压总量限制保持不变。PR 仅在无密钥、token 只读的构建任务中执行第三方源码并验证产物；PR 不发布，合并 main 后才由市场发布工作流推送 Release 与 Pages 索引。

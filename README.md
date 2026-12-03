@@ -6,6 +6,8 @@
 
 ## 工作方式
 
+每个插件的根目录使用 `.bobannomi-plugin/plugin.json`。Nomi 的 `create-plugin` 模板已经生成该路径，可以直接作为市场插件的源码起点。
+
 根目录 `marketplace.json` 是唯一的收录清单，不是公开下载索引。每项记录插件 ID、分类，以及以下两种来源之一，不能同时声明：
 
 - 本仓官方插件使用 `localPath: "plugins/<name>"`。当前收录的插件均在本仓维护；真实目录必须留在 `plugins/` 下，不接受目录或文件链接。

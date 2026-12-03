@@ -27,7 +27,7 @@ function zip(entries) {
 async function archive(t, extra = [], mutate = false, prefix = '') {
   const temp = await mkdtemp(join(tmpdir(), 'office-release-skills-'));
   t.after(() => rm(temp, { recursive: true, force: true }));
-  const paths = ['.vykor-plugin/plugin.json', 'vendor/officecli/SOURCE.json', ...skills.map(name => `vendor/officecli/skills/${name}/SKILL.md`)];
+  const paths = ['.bobannomi-plugin/plugin.json', 'vendor/officecli/SOURCE.json', ...skills.map(name => `vendor/officecli/skills/${name}/SKILL.md`)];
   const entries = await Promise.all(paths.map(async path => [path, await readFile(join(root, path))]));
   if (mutate) entries[2][1] = Buffer.concat([entries[2][1], Buffer.from('\nchanged\n')]);
   const path = join(temp, 'plugin.zip'); await writeFile(path, zip([...entries, ...extra].map(([name, bytes]) => [prefix + name, bytes])));

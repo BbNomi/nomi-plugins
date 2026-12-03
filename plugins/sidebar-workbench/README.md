@@ -14,6 +14,6 @@ npm run build
 2. 在左侧栏已有导航项下方点「创作工作台」，或者用 Tab 聚焦该按钮后按 Enter。页面内的两个标签由插件自己管理。
 3. 点标题栏「关闭工作台」或页面内的「关闭此页」返回桌面。重复点击当前侧栏入口会聚焦已打开的页面。
 
-[根清单](./.vykor-plugin/plugin.json)指向 [ui/desktop.json](./ui/desktop.json)。页面的 `navigation.position` 为 `sidebar`，侧栏和主区域共用 `title`。侧栏图标可以选 `layout-dashboard`、`panels-top-left` 或 `book-open`。这个示例只申请桌面显示权限。即使从会话切入，也只获得窗口上下文。
+[根清单](./.bobannomi-plugin/plugin.json)指向 [ui/desktop.json](./ui/desktop.json)。页面的 `navigation.position` 为 `sidebar`，侧栏和主区域共用 `title`。侧栏图标可以选 `layout-dashboard`、`panels-top-left` 或 `book-open`。这个示例只申请桌面显示权限。即使从会话切入，也只获得窗口上下文。
 
 界面在 [workbench.template.html](./workbench.template.html)，交互与 SDK 调用在 [workbench.ts](./workbench.ts)。修改后重新构建，打包好的离线页面位于 [ui/workbench.html](./ui/workbench.html)。

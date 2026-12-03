@@ -2,13 +2,13 @@
 
 权威源码位于 `rzx007/vykor-plugins` 的 `plugins/knowledge-work`；源码、测试和市场打包在同一仓库维护。
 
-Vykor 官方 Native 插件，版本 1.1.2，通过插件市场独立构建和分发。插件包括研究与写作流程及六个检查／整理脚本，仅使用 Node 标准库。
+Nomi 市场插件，版本 1.1.3，通过插件市场独立构建和分发。插件包括研究与写作流程及六个检查／整理脚本，仅使用 Node 标准库。
 
 ## 安装、升级和授权
 
 在应用插件市场中找到“研究与写作”并安装，按应用展示的权限列表授权。也可导入市场生成的 ZIP，或用 CLI 安装已准备好的本目录并通过 `--approve` 明确批准 manifest 请求的权限。安装或更新成功后从下一次对话生效；原本已禁用的插件保持禁用。只重载旧安装快照不会升级工具或补齐新增权限。
 
-本版本需要两类插件权限：读写插件自己的数据目录；来源读取限定在 `plugin.dataDir/research`；访问五个固定 HTTPS 学术 API（arXiv、OpenAlex、Crossref、Semantic Scholar、PubMed）。来源读取工具严格限定在该目录，学术访问仅用于检索书目与摘要。普通网页读取和稿件读写仍通过应用已有的 `WebFetch/Read/Write/Edit` 及会话权限执行，插件权限不替代这些授权。新增权限需要安装链路确认，具体以 [.vykor-plugin/plugin.json](.vykor-plugin/plugin.json) 和应用的权限列表为准。
+本版本需要两类插件权限：读写插件自己的数据目录；来源读取限定在 `plugin.dataDir/research`；访问五个固定 HTTPS 学术 API（arXiv、OpenAlex、Crossref、Semantic Scholar、PubMed）。来源读取工具严格限定在该目录，学术访问仅用于检索书目与摘要。普通网页读取和稿件读写仍通过应用已有的 `WebFetch/Read/Write/Edit` 及会话权限执行，插件权限不替代这些授权。新增权限需要安装链路确认，具体以 [.bobannomi-plugin/plugin.json](.bobannomi-plugin/plugin.json) 和应用的权限列表为准。
 
 同一插件 ID 的导入就是更新；旧版批准不足以覆盖本版时会重新显示新增权限。安装后不会自动启用原本已禁用的插件。
 
@@ -26,7 +26,7 @@ npm test
 
 ## 目录导航
 
-- [插件清单](.vykor-plugin/plugin.json)：固定 ID、工具入口和权限；更新沿用 `vykor.knowledge-work` 及原数据目录。
+- [插件清单](.bobannomi-plugin/plugin.json)：固定 ID、工具入口和权限；更新沿用 `vykor.knowledge-work` 及原数据目录。
 - [构建脚本](scripts/README.md)：独立发行准备；新增构建检查放在 `scripts/`。
 - [工具](tools/README.md)：研究、来源保存、检查与审校，运行状态归插件 dataDir。
 - `agents/`：研究和写作角色；`skills/`：按需读取的操作说明与参考手册。

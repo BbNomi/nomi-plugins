@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 const root=fileURLToPath(new URL('..',import.meta.url));
-const manifest=JSON.parse(await readFile(join(root,'.vykor-plugin/plugin.json'),'utf8'));
+const manifest=JSON.parse(await readFile(join(root,'.bobannomi-plugin/plugin.json'),'utf8'));
 const entry=()=>readFile(join(root,'skills/office-work-entry/SKILL.md'),'utf8');
 
 test('main Agent can discover the application entry alongside unchanged official Skills',async()=>{

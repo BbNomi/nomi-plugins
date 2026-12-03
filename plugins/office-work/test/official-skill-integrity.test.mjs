@@ -14,7 +14,7 @@ for(const fault of ['pointer with matching hashes','missing base','truncated for
  const temp=await mkdtemp(join(tmpdir(),'office-skill-integrity-'));
  try {
   await mkdir(join(temp,'vendor'),{recursive:true});await cp(join(root,'vendor/officecli'),join(temp,'vendor/officecli'),{recursive:true});
-  await cp(join(root,'.vykor-plugin'),join(temp,'.vykor-plugin'),{recursive:true});
+  await cp(join(root,'.bobannomi-plugin'),join(temp,'.bobannomi-plugin'),{recursive:true});
   const base=join(temp,'vendor/officecli/skills/officecli/SKILL.md'),format=join(temp,'vendor/officecli/skills/officecli-docx/SKILL.md');
   if(fault==='pointer with matching hashes') {
    const bytes=Buffer.from('../../SKILL.md');await writeFile(base,bytes);

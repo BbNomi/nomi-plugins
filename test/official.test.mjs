@@ -7,6 +7,7 @@ import {fileURLToPath} from 'node:url';
 import {execFileSync,spawnSync} from 'node:child_process';
 import JSZip from 'jszip';
 import {digest} from '../scripts/lib.mjs';
+import {writeProvenance} from '../scripts/provenance.mjs';
 
 const scripts=fileURLToPath(new URL('../scripts/',import.meta.url));
 const git=(cwd,args)=>execFileSync('git',args,{cwd,encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
@@ -17,14 +18,14 @@ function succeeds(result){assert.equal(result.status,0,result.stderr+'\n'+result
 async function fixture(fn){
  const root=await mkdtemp(join(tmpdir(),'vykor-official-test-'));
  try{
-  const plugin=join(root,'plugins','test-plugin');await mkdir(join(plugin,'.vykor-plugin'),{recursive:true});
+  const plugin=join(root,'plugins','test-plugin');await mkdir(join(plugin,'.bobannomi-plugin'),{recursive:true});
   await writeFile(join(root,'.gitignore'),'dist/\n.work/\nnode_modules/\n');
   await writeFile(join(root,'marketplace.json'),JSON.stringify({plugins:[{id:'test.plugin',category:'development',localPath:'plugins/test-plugin'}]}));
   await writeFile(join(root,'index.html'),'<h1>Market</h1>');await writeFile(join(root,'.nojekyll'),'');
   const pkg={name:'test-plugin',version:'1.0.0',type:'module',license:'MIT',scripts:{build:'node build.mjs'}};
   await writeFile(join(plugin,'package.json'),JSON.stringify(pkg));
   await writeFile(join(plugin,'package-lock.json'),JSON.stringify({name:'test-plugin',version:'1.0.0',lockfileVersion:3,requires:true,packages:{'':{name:'test-plugin',version:'1.0.0',license:'MIT'}}}));
-  await writeFile(join(plugin,'.vykor-plugin','plugin.json'),JSON.stringify({schemaVersion:1,id:'test.plugin',name:'test-plugin',version:'1.0.0',license:'MIT',components:{tools:[{entry:'./dist/main.mjs'}]}}));
+  await writeFile(join(plugin,'.bobannomi-plugin','plugin.json'),JSON.stringify({schemaVersion:1,id:'test.plugin',name:'test-plugin',version:'1.0.0',license:'MIT',components:{tools:[{entry:'./dist/main.mjs'}]}}));
   await writeFile(join(plugin,'LICENSE'),'MIT license');await writeFile(join(plugin,'main.mjs'),'export const value = 1;');
   await writeFile(join(plugin,'build.mjs'),"import {mkdir,copyFile} from 'node:fs/promises'; await mkdir('dist',{recursive:true}); await copyFile('main.mjs','dist/main.mjs');");
   git(root,['init','-b','main']);git(root,['add','.']);git(root,['-c','user.name=Test','-c','user.email=test@example.com','commit','-m','fixture']);
@@ -42,6 +43,8 @@ test('official build records actual market commit and excludes ignored stale out
  assert.equal(index.plugins[0].artifact.url,'https://github.com/BbNomi/nomi-plugins/releases/download/test-plugin-v1.0.0/test-plugin-1.0.0.zip');
  assert.equal(index.plugins[0].localPath,undefined,'authoring-only fields must not enter public schema');
  const zip=await JSZip.loadAsync(await readFile(join(root,'dist','test-plugin-1.0.0.zip')));
+ assert.ok(zip.file('test-plugin/.bobannomi-plugin/plugin.json'));
+ assert.equal(zip.file('test-plugin/.vykor-plugin/plugin.json'),null);
  assert.equal(await zip.file('test-plugin/dist/main.mjs').async('string'),'export const value = 1;');
  assert.equal(zip.file('test-plugin/dist/stale.mjs'),null);await assert.rejects(access(join(root,'dist','old.zip')));
  assert.equal(await readFile(join(plugin,'dist','main.mjs'),'utf8'),'old main','builds run in fresh snapshots');
@@ -117,4 +120,28 @@ test('verify rejects incompatible source paths in a complete generated catalog e
   await writeFile(join(root,'dist','build-provenance.json'),JSON.stringify({...provenance,catalogSha256:digest(serialized)}));
   const result=run('verify.mjs',root);assert.notEqual(result.status,0,`must reject source.path ${JSON.stringify(path)} before publishing`);assert.match(result.stderr,/source.*path|path.*source|unsafe path/i);
  }
+}));
+
+test('verify rejects ZIP containing both canonical and legacy manifests',()=>fixture(async({root,plugin,commit})=>{
+ const directory=join(root,'dist');
+ await mkdir(directory);
+ const archive=new JSZip();
+ const manifest=await readFile(join(plugin,'.bobannomi-plugin/plugin.json'));
+ archive.file('test-plugin/.bobannomi-plugin/plugin.json',manifest);
+ archive.file('test-plugin/.vykor-plugin/plugin.json',manifest);
+ archive.file('test-plugin/LICENSE','MIT license');
+ const bytes=await archive.generateAsync({type:'nodebuffer'});
+ await writeFile(join(directory,'test-plugin.zip'),bytes);
+ const catalog=JSON.stringify({plugins:[{
+  id:'test.plugin',
+  name:'test-plugin',
+  version:'1.0.0',
+  source:{repository:'https://github.com/BbNomi/nomi-plugins',commit,path:'plugins/test-plugin'},
+  artifact:{url:'https://github.com/BbNomi/nomi-plugins/releases/download/test/test-plugin.zip',size:bytes.length,sha256:digest(bytes)},
+ }]});
+ await writeFile(join(directory,'marketplace.json'),catalog);
+ await writeProvenance(directory,{commit,dirty:false},catalog);
+ const result=run('verify.mjs',root);
+ assert.notEqual(result.status,0,result.stdout);
+ assert.match(result.stderr,/exactly one.*manifest/i);
 }));

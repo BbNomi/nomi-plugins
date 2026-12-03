@@ -55,10 +55,28 @@ function catalogPresentation(manifest) {
   } else throw Error('Invalid catalog icon: use a base64 image data URI or HTTPS URL supported by the host');
   return result;
 }
+const manifestPath = '.bobannomi-plugin/plugin.json';
+const legacyManifestPath = '.vykor-plugin/plugin.json';
+
+export function requireManifestPath(files, wrapper) {
+  const expected = wrapper ? wrapper + '/' + manifestPath : manifestPath;
+  const maxDepth = wrapper ? 3 : 2;
+  // The host finds manifests at the root or inside a single wrapper.
+  const candidates = [...files].filter(file => {
+    const segments = file.split('/');
+    const path = segments.slice(-2).join('/');
+    return segments.length <= maxDepth && (path === manifestPath || path === legacyManifestPath);
+  });
+  if (candidates.length !== 1 || candidates[0] !== expected) {
+    throw Error('Expected exactly one manifest at ' + expected);
+  }
+  return expected;
+}
+
 export async function pack(root){
  const files=new Map();let total=0;
  async function walk(rel=''){for(const name of (await readdir(join(root,rel))).sort()){if(['node_modules','.git','.plugin-data','plugin-data','.runtime','data'].includes(name))continue;const p=posix.join(rel,name);safePath(p);const stat=await lstat(join(root,p));if(stat.isSymbolicLink()||(!stat.isFile()&&!stat.isDirectory()))throw Error(`Unsupported link/file ${p}`);if(stat.isDirectory())await walk(p);else{const bytes=await readFile(join(root,p));total+=bytes.length;if(total>250*1024*1024||files.size>=5000)throw Error('Payload limit exceeded');files.set(p,bytes);}}}await walk();
- const raw=files.get('.vykor-plugin/plugin.json');if(!raw)throw Error('Missing manifest');const manifest=JSON.parse(raw);if(manifest.schemaVersion!==1||!manifest.id||!manifest.name||!/^[a-z0-9][a-z0-9-]*$/.test(manifest.name)||!version.test(manifest.version))throw Error('Invalid manifest/version');manifest.license??=files.has('package.json')?JSON.parse(files.get('package.json')).license:undefined;if(!manifest.license||!files.get('LICENSE')?.length)throw Error('Missing license');
+ const manifest=JSON.parse(files.get(requireManifestPath(files.keys())));if(manifest.schemaVersion!==1||!manifest.id||!manifest.name||!/^[a-z0-9][a-z0-9-]*$/.test(manifest.name)||!version.test(manifest.version))throw Error('Invalid manifest/version');manifest.license??=files.has('package.json')?JSON.parse(files.get('package.json')).license:undefined;if(!manifest.license||!files.get('LICENSE')?.length)throw Error('Missing license');
  function check(p){p=safePath(p);if(!files.has(p))throw Error(`Missing entrypoint/asset ${p}`);}
  function checkComponent(p,kind){
   p=safePath(p);
