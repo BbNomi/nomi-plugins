@@ -1,6 +1,6 @@
 # Nomi 插件市场
 
-本仓维护 Nomi 插件市场的收录清单、插件源码和发布流程。当前收录的 5 个正式插件均从本仓 `plugins/` 构建，安装包发布到本仓 Releases，公开目录发布到 GitHub Pages。
+本仓维护 Nomi 插件市场的收录清单、插件源码和发布流程。当前收录的 6 个插件均从本仓 `plugins/` 打包，安装包发布到本仓 Releases，公开目录发布到 GitHub Pages。
 
 公开市场目录由 GitHub Pages 发布。 [marketplace.json](https://bbnomi.github.io/nomi-plugins/marketplace.json)
 
@@ -10,7 +10,7 @@
 
 根目录 `marketplace.json` 是唯一的收录清单，不是公开下载索引。每项记录插件 ID、分类，以及以下两种来源之一，不能同时声明：
 
-- 本仓官方插件使用 `localPath: "plugins/<name>"`。当前收录的插件均在本仓维护；真实目录必须留在 `plugins/` 下，不接受目录或文件链接。
+- 本仓官方插件使用 `localPath: "plugins/<name>"`。当前收录的插件都从本仓打包；真实目录必须留在 `plugins/` 下，不接受目录或文件链接。
 - 外部插件使用 `source: {repository, commit, path}`，固定完整的 40 位提交。第三方插件可使用这种方式，但插件必须位于真实子目录。仓库地址为 `https://github.com/OWNER/REPO`，不带 `.git`、尾斜线、认证信息、端口或查询参数；`path` 如 `plugins/example`，不能写仓库根目录 `.`、`./...`、空路径或包含空分段、`.`、`..`、冒号、反斜线的路径，真实路径必须留在检出目录内。
 
 每次构建都创建干净的临时目录。官方插件从当前工作区复制 Git 已跟踪及未忽略的新文件，忽略的 `dist`、依赖和下载缓存不参与复制；外部插件获取固定提交，并核对实际 HEAD。一次构建内，相同仓库和提交可复用检出，不同仓库分别验证。随后在临时插件目录执行 `npm ci --ignore-scripts`、构建、已有测试和类型检查；声明了 `test:stdio` 的插件还会启动实际构建产物检查 MCP 服务，失败即停止打包。全部通过后生成确定性 ZIP，最后清理临时目录，不修改官方插件的工作区产物。

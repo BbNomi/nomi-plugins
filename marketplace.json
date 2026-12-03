@@ -24,6 +24,11 @@
       "id": "vykor.office-work",
       "category": "productivity",
       "localPath": "plugins/office-work"
+    },
+    {
+      "id": "example.session-trajectory",
+      "category": "productivity",
+      "localPath": "plugins/session-trajectory"
     }
   ]
 }

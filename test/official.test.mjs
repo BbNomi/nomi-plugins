@@ -42,6 +42,7 @@ test('official build records actual market commit and excludes ignored stale out
  assert.deepEqual(index.plugins[0].source,{repository:'https://github.com/BbNomi/nomi-plugins',commit,path:'plugins/test-plugin'});
  assert.equal(index.plugins[0].artifact.url,'https://github.com/BbNomi/nomi-plugins/releases/download/test-plugin-v1.0.0/test-plugin-1.0.0.zip');
  assert.equal(index.plugins[0].localPath,undefined,'authoring-only fields must not enter public schema');
+ assert.deepEqual(index.plugins[0].requires,{host:'>=1.2.20'});
  const zip=await JSZip.loadAsync(await readFile(join(root,'dist','test-plugin-1.0.0.zip')));
  assert.ok(zip.file('test-plugin/.bobannomi-plugin/plugin.json'));
  assert.equal(zip.file('test-plugin/.vykor-plugin/plugin.json'),null);
@@ -52,6 +53,24 @@ test('official build records actual market commit and excludes ignored stale out
  assert.equal(provenance.commit,commit);assert.equal(provenance.preview,false);
  assert.deepEqual(await readdir(join(root,'.work')),[]);
  succeeds(run('verify.mjs',root));succeeds(run('check-publish.mjs',root,ci(commit)));
+}));
+
+test('static desktop plugins require Nomi with the plugin-view bridge',()=>fixture(async({root,plugin})=>{
+ const manifestPath=join(plugin,'.bobannomi-plugin/plugin.json');
+ const manifest=JSON.parse(await readFile(manifestPath));
+ manifest.components={desktop:'./desktop.json'};
+ await writeFile(manifestPath,JSON.stringify(manifest));
+ await rm(join(plugin,'package.json'));
+ await rm(join(plugin,'package-lock.json'));
+ await writeFile(join(plugin,'desktop.json'),JSON.stringify({
+  schemaVersion:1,
+  slots:{'conversation.view':[{id:'trajectory',title:'Trajectory',html:'./trajectory.html'}]},
+ }));
+ await writeFile(join(plugin,'trajectory.html'),'<!doctype html><title>Trajectory</title>');
+ succeeds(run('build.mjs',root));
+ const catalog=JSON.parse(await readFile(join(root,'dist','marketplace.json')));
+ assert.deepEqual(catalog.plugins[0].componentTypes,['desktop']);
+ assert.deepEqual(catalog.plugins[0].requires,{host:'>=1.2.47'});
 }));
 
 test('uncommitted official changes build as previews and cannot publish',()=>fixture(async({root,plugin,commit})=>{
