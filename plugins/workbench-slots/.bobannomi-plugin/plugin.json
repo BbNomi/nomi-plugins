@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "example.workbench-slots",
+  "name": "workbench-slots",
+  "displayName": "纸鹤任务助手",
+  "description": "在工作台输入区查看会话速览、套用任务模板并追加验收要求。",
+  "version": "1.0.2",
+  "license": "MIT",
+  "components": {
+    "desktop": "./desktop.json"
+  },
+  "permissions": {
+    "desktop": [
+      "render",
+      "session.readSummary",
+      "session.readContent",
+      "composer.insert"
+    ]
+  }
+}
