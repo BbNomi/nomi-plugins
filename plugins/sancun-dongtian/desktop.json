@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "slots": {
+    "shell.floating": [
+      {
+        "id": "courtyard",
+        "title": "三寸洞天",
+        "html": "./view.html",
+        "defaultSize": { "width": 660, "height": 470 }
+      }
+    ]
+  }
+}

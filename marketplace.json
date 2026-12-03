@@ -29,6 +29,11 @@
       "id": "example.session-trajectory",
       "category": "productivity",
       "localPath": "plugins/session-trajectory"
+    },
+    {
+      "id": "example.sancun-dongtian",
+      "category": "productivity",
+      "localPath": "plugins/sancun-dongtian"
     }
   ]
 }
