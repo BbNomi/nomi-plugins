@@ -34,6 +34,11 @@
       "id": "example.workbench-slots",
       "category": "productivity",
       "localPath": "plugins/workbench-slots"
+    },
+    {
+      "id": "example.sancun-dongtian",
+      "category": "productivity",
+      "localPath": "plugins/sancun-dongtian"
     }
   ]
 }
