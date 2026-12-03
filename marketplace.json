@@ -8,11 +8,7 @@
     {
       "id": "dev.vykor.github",
       "category": "development",
-      "source": {
-        "repository": "https://github.com/rzx007/vykor-plugin-github",
-        "commit": "49a3da416fa8bbbdb25e075ac9c6ac0045485e79",
-        "path": "plugins/github"
-      }
+      "localPath": "plugins/github"
     },
     {
       "id": "dev.vykor.excalidraw",
@@ -22,20 +18,12 @@
     {
       "id": "example.text-inspector",
       "category": "development",
-      "source": {
-        "repository": "https://github.com/rzx007/Vykor",
-        "commit": "31698bb39a176b26848ab963688e8ff25d61f8fe",
-        "path": "examples/plugins/text-inspector"
-      }
+      "localPath": "plugins/text-inspector"
     },
     {
       "id": "example.notes-app",
       "category": "productivity",
-      "source": {
-        "repository": "https://github.com/rzx007/Vykor",
-        "commit": "4f89771d4d578ba8412d736d346a1a0f454cdaac",
-        "path": "examples/plugins/notes-app"
-      }
+      "localPath": "plugins/notes-app"
     },
     {
       "id": "vykor.knowledge-work",
@@ -50,29 +38,17 @@
     {
       "id": "example.desktop-visuals",
       "category": "productivity",
-      "source": {
-        "repository": "https://github.com/rzx007/Vykor",
-        "commit": "04b8fbab84de3b13cf9785d3a1860d96530b9097",
-        "path": "skills/create-plugin/templates/desktop-visuals"
-      }
+      "localPath": "plugins/desktop-visuals"
     },
     {
       "id": "example.session-records",
       "category": "productivity",
-      "source": {
-        "repository": "https://github.com/rzx007/Vykor",
-        "commit": "04b8fbab84de3b13cf9785d3a1860d96530b9097",
-        "path": "examples/plugins/session-records"
-      }
+      "localPath": "plugins/session-records"
     },
     {
       "id": "example.sidebar-workbench",
       "category": "productivity",
-      "source": {
-        "repository": "https://github.com/rzx007/Vykor",
-        "commit": "04b8fbab84de3b13cf9785d3a1860d96530b9097",
-        "path": "examples/plugins/sidebar-workbench"
-      }
+      "localPath": "plugins/sidebar-workbench"
     }
   ]
 }

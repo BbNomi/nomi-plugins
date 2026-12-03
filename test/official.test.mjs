@@ -31,14 +31,15 @@ async function fixture(fn){
   await fn({root,plugin,commit:git(root,['rev-parse','HEAD'])});
  }finally{await rm(root,{recursive:true,force:true});}
 }
-const ci=commit=>({GITHUB_ACTIONS:'true',GITHUB_EVENT_NAME:'push',GITHUB_REF:'refs/heads/main',GITHUB_REPOSITORY:'rzx007/vykor-plugins',GITHUB_SHA:commit});
+const ci=commit=>({GITHUB_ACTIONS:'true',GITHUB_EVENT_NAME:'push',GITHUB_REF:'refs/heads/main',GITHUB_REPOSITORY:'BbNomi/nomi-plugins',GITHUB_SHA:commit});
 
 test('official build records actual market commit and excludes ignored stale output',()=>fixture(async({root,plugin,commit})=>{
  await mkdir(join(plugin,'dist'));await writeFile(join(plugin,'dist','stale.mjs'),'old bundle');await writeFile(join(plugin,'dist','main.mjs'),'old main');
  await mkdir(join(root,'dist'));await writeFile(join(root,'dist','old.zip'),'stale release');
  succeeds(run('build.mjs',root));
  const indexBytes=await readFile(join(root,'dist','marketplace.json'));const index=JSON.parse(indexBytes);
- assert.deepEqual(index.plugins[0].source,{repository:'https://github.com/rzx007/vykor-plugins',commit,path:'plugins/test-plugin'});
+ assert.deepEqual(index.plugins[0].source,{repository:'https://github.com/BbNomi/nomi-plugins',commit,path:'plugins/test-plugin'});
+ assert.equal(index.plugins[0].artifact.url,'https://github.com/BbNomi/nomi-plugins/releases/download/test-plugin-v1.0.0/test-plugin-1.0.0.zip');
  assert.equal(index.plugins[0].localPath,undefined,'authoring-only fields must not enter public schema');
  const zip=await JSZip.loadAsync(await readFile(join(root,'dist','test-plugin-1.0.0.zip')));
  assert.equal(await zip.file('test-plugin/dist/main.mjs').async('string'),'export const value = 1;');

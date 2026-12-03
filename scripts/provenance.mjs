@@ -3,7 +3,8 @@ import {join} from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {digest} from './lib.mjs';
 
-export const marketRepository='https://github.com/rzx007/vykor-plugins';
+export const marketRepositoryName='BbNomi/nomi-plugins';
+export const marketRepository=`https://github.com/${marketRepositoryName}`;
 export function checkoutState(root,expectedCommit){
  const git=args=>execFileSync('git',args,{cwd:root,encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
  const commit=git(['rev-parse','HEAD']);
@@ -24,7 +25,7 @@ export async function readProvenance(output){
 export async function assertPublishable(root,env=process.env){
  const provenance=await readProvenance(join(root,'dist'));
  if(provenance.preview)throw Error('Cannot publish preview built from uncommitted changes');
- if(env.GITHUB_ACTIONS!=='true'||env.GITHUB_REPOSITORY!=='rzx007/vykor-plugins'||env.GITHUB_REF!=='refs/heads/main'||!['push','workflow_dispatch'].includes(env.GITHUB_EVENT_NAME))throw Error('Publish requires main-branch GitHub Actions CI');
+ if(env.GITHUB_ACTIONS!=='true'||env.GITHUB_REPOSITORY!==marketRepositoryName||env.GITHUB_REF!=='refs/heads/main'||!['push','workflow_dispatch'].includes(env.GITHUB_EVENT_NAME))throw Error('Publish requires main-branch GitHub Actions CI');
  const state=checkoutState(root,provenance.commit);
  if(state.dirty||env.GITHUB_SHA!==provenance.commit)throw Error('Publish checkout/CI commit does not match clean build provenance');
  return provenance;
