@@ -55,7 +55,7 @@ test('official build records actual market commit and excludes ignored stale out
  succeeds(run('verify.mjs',root));succeeds(run('check-publish.mjs',root,ci(commit)));
 }));
 
-test('static desktop plugins require Nomi with the plugin-view bridge',()=>fixture(async({root,plugin})=>{
+test('static desktop plugins use the market host baseline',()=>fixture(async({root,plugin})=>{
  const manifestPath=join(plugin,'.bobannomi-plugin/plugin.json');
  const manifest=JSON.parse(await readFile(manifestPath));
  manifest.components={desktop:'./desktop.json'};
@@ -70,7 +70,7 @@ test('static desktop plugins require Nomi with the plugin-view bridge',()=>fixtu
  succeeds(run('build.mjs',root));
  const catalog=JSON.parse(await readFile(join(root,'dist','marketplace.json')));
  assert.deepEqual(catalog.plugins[0].componentTypes,['desktop']);
- assert.deepEqual(catalog.plugins[0].requires,{host:'>=1.2.47'});
+ assert.deepEqual(catalog.plugins[0].requires,{host:'>=1.2.20'});
 }));
 
 test('uncommitted official changes build as previews and cannot publish',()=>fixture(async({root,plugin,commit})=>{

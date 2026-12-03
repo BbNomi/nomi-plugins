@@ -13,7 +13,7 @@
 
 每个插件在 `.bobannomi-plugin/plugin.json` 声明身份、版本、入口和权限，许可证随插件分发。需要 npm 构建的插件也有依赖锁和检查命令。新增本仓官方插件放在这里，并在根 `marketplace.json` 写 `localPath: "plugins/<name>"`；插件 ID 保持稳定。插件后端、界面、Skill 和测试随对应插件维护，不放入桌面宿主代码。
 
-会话轨迹的页面在 BobanNomi 仓库的 `examples/plugins/session-trajectory` 构建，离线 HTML 随本仓的桌面声明一起发布。它需要支持工作台插件接口的 Nomi 1.2.47 或更高版本。
+会话轨迹的页面在 BobanNomi 仓库的 `examples/plugins/session-trajectory` 构建，离线 HTML 随本仓的桌面声明一起发布。
 
 ## 发布与状态
 
