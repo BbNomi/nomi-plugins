@@ -29,6 +29,11 @@
       "id": "example.session-trajectory",
       "category": "productivity",
       "localPath": "plugins/session-trajectory"
+    },
+    {
+      "id": "example.workbench-slots",
+      "category": "productivity",
+      "localPath": "plugins/workbench-slots"
     }
   ]
 }
