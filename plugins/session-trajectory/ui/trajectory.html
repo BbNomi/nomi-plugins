@@ -7,7 +7,7 @@
   <style>
     :root {
       color-scheme: light dark;
-      --background: light-dark(#fff, #1b1d21);
+      --field: light-dark(#fff, #1b1d21);
       --foreground: light-dark(#1a1c1f, #e6e8ec);
       --muted: light-dark(#5e6570, #a5acb7);
       --surface: light-dark(#f7f8fa, #212429);
@@ -19,12 +19,12 @@
       --gutter: clamp(12px, 2.5vw, 24px);
       --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
       color: var(--foreground);
-      background: var(--background);
       font: 14px/1.55 Inter, "Noto Sans SC", "Segoe UI", system-ui, sans-serif;
     }
 
     :root[data-theme="light"] { color-scheme: light; }
     :root[data-theme="dark"] { color-scheme: dark; }
+    :root, body, .trace-overview, #trace-inspector { background: transparent; }
 
     * { box-sizing: border-box; }
     body { margin: 0; }
@@ -110,7 +110,7 @@
       padding: 0 12px 0 34px;
       border: 1px solid color-mix(in srgb, var(--border) 83%, var(--muted));
       border-radius: 99px;
-      background: var(--background);
+      background: var(--field);
       font-size: 13px;
     }
 
@@ -141,7 +141,6 @@
       flex: none;
       padding: 10px var(--gutter) 14px;
       border-block: 1px solid var(--border);
-      background: var(--surface);
     }
 
     .trace-overview-head {
@@ -366,7 +365,7 @@
       bottom: 4px;
       border-left: 1px solid currentColor;
       transform: rotate(15deg);
-      background: var(--background);
+      background: var(--field);
     }
 
     [data-kind="tool"] .trace-row-icon:empty::before {
@@ -436,7 +435,6 @@
       min-width: 0;
       min-height: 0;
       border-inline-start: 1px solid var(--border);
-      background: var(--background);
     }
 
     .trace-detail-head {

@@ -1,6 +1,6 @@
 # Nomi 插件市场
 
-本仓维护 Nomi 插件市场的收录清单、插件源码和发布流程。当前收录的 7 个插件均从本仓 `plugins/` 打包，安装包发布到本仓 Releases，公开目录发布到 GitHub Pages。
+本仓维护 Nomi 插件市场的收录清单、插件源码和发布流程。当前收录的 8 个插件均从本仓 `plugins/` 打包，安装包发布到本仓 Releases，公开目录发布到 GitHub Pages。
 
 公开市场目录由 GitHub Pages 发布。 [marketplace.json](https://bbnomi.github.io/nomi-plugins/marketplace.json)
 
