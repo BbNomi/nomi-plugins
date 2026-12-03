@@ -1,8 +1,8 @@
-# Vykor 插件市场
+# Nomi 插件市场
 
-官方插件分发源，适用于 Vykor >=1.2.20。
+Nomi 插件市场的独立维护仓库。
 
-市场地址：<https://rzx007.github.io/vykor-plugins/marketplace.json>。
+市场地址（待部署）：<https://bbnomi.github.io/nomi-plugins/marketplace.json>。
 
 ## 工作方式
 
