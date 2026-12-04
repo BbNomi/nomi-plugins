@@ -21,6 +21,8 @@ export function validateInventory(inventory,{allowLocal=true}={}){
   if(ids.has(p.id))throw Error(`Duplicate ID ${p.id}`);ids.add(p.id);
  }
  for(const p of inventory.plugins){
+  const host=p.requires?.host;
+  if(host!==undefined&&(typeof host!=='string'||host.trim()!==host||!host.startsWith('>=')||!version.test(host.slice(2))))throw Error('Invalid requires.host: use >=x.y.z');
   const local=Object.hasOwn(p,'localPath'),external=Object.hasOwn(p,'source');
   if(local===external)throw Error('Declare exactly one of localPath or source');
   if(local){

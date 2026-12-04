@@ -17,7 +17,9 @@ for(const spec of inventory.plugins){const {root,source}=await getSource(spec);
 const pkgFile=await readFile(join(root,'package.json'),'utf8').catch(error=>{if(error.code!=='ENOENT')throw error;});
 const pkg=pkgFile?JSON.parse(pkgFile):{};
 if(pkgFile){run('npm',['ci','--ignore-scripts',...(spec.id==='dev.vykor.excalidraw'?['--legacy-peer-deps']:[])],root);for(const script of ['build','test','typecheck','test:stdio'])if(pkg.scripts?.[script])run('npm',['run',script],root);}
-const result=await pack(root),m=result.manifest;if(m.id!==spec.id)throw Error('ID mismatch');const tag=`${m.name}-v${m.version}`,asset=`${m.name}-${m.version}.zip`;await writeFile(join(output,asset),result.bytes);if(!pkgFile && !(result.componentTypes.length===1 && result.componentTypes[0]==='desktop'))throw Error('Missing package.json for non-desktop plugin');const requires={host:'>=1.2.20'};if(pkg.engines?.node){if(!/^>=\d+\.\d+\.\d+$/.test(pkg.engines.node))throw Error('Unsupported node requirement');requires.node=pkg.engines.node;}if(m.id==='dev.vykor.excalidraw')requires.node='>=24.0.0';
+const result=await pack(root),m=result.manifest;if(m.id!==spec.id)throw Error('ID mismatch');const tag=`${m.name}-v${m.version}`,asset=`${m.name}-${m.version}.zip`;await writeFile(join(output,asset),result.bytes);if(!pkgFile && !(result.componentTypes.length===1 && result.componentTypes[0]==='desktop'))throw Error('Missing package.json for non-desktop plugin');
+const requires={host:spec.requires?.host??'>=1.2.20'};
+if(pkg.engines?.node){if(!/^>=\d+\.\d+\.\d+$/.test(pkg.engines.node))throw Error('Unsupported node requirement');requires.node=pkg.engines.node;}if(m.id==='dev.vykor.excalidraw')requires.node='>=24.0.0';
  index.plugins.push({
   id:m.id,name:m.name,version:m.version,...result.presentation,
   category:spec.category,componentTypes:result.componentTypes,
