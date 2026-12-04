@@ -2,7 +2,7 @@
 
 权威源码位于 `BbNomi/nomi-plugins` 的 `plugins/excalidraw`；源码、测试和市场打包在同一仓库维护。
 
-正式插件 `dev.vykor.excalidraw`，版本 `1.0.5`。在会话右侧绘图，连续编辑自动保存。可创建、导入、打开、重命名和切换画板，引用选中元素到聊天，并导出 `.excalidraw`、PNG、SVG。
+正式插件 `dev.vykor.excalidraw`，版本 `1.0.6`。在会话右侧的「新建工具标签」中选择「Excalidraw 画板」，也可从工具结果打开画板。在画板中绘图，连续编辑自动保存。可创建、导入、打开、重命名和切换画板，引用选中元素到聊天，并导出 `.excalidraw`、PNG、SVG。
 
 ## 构建与安装
 
@@ -16,7 +16,7 @@ npm run test:stdio
 npm run typecheck
 ```
 
-正式使用请在桌面“插件 → 浏览市场”安装 Excalidraw，不随应用附带。开发时可用 `nomi plugin link ./plugins/excalidraw`，正式安装可用桌面插件页导入包含下述文件的 ZIP（或使用 `nomi plugin install-local ./plugins/excalidraw` 并按实际权限批准）。构建后分发必须包含 `.bobannomi-plugin/plugin.json`、`mcp.json`、`ui/apps.json`、整个 `dist/`、`skills/excalidraw/SKILL.md`、`LICENSE` 和 `licenses/`；安装后不需要 npm、网络服务或 CDN。`dist/` 是可重新构建的产物，未放入源码版本控制。
+正式使用请在桌面“插件 → 浏览市场”安装 Excalidraw，不随应用附带。开发时可用 `nomi plugin link ./plugins/excalidraw`，正式安装可用桌面插件页导入包含下述文件的 ZIP（或使用 `nomi plugin install-local ./plugins/excalidraw` 并按实际权限批准）。构建后分发必须包含 `.bobannomi-plugin/plugin.json`、`mcp.json`、`ui/desktop.json`、整个 `dist/`、`skills/excalidraw/SKILL.md`、`LICENSE` 和 `licenses/`；安装后不需要 npm、网络服务或 CDN。`dist/` 是可重新构建的产物，未放入源码版本控制。
 
 主 HTML 小于 1 MiB，先通过官方 MCP Apps SDK 建立连接，再用标准 `resources/read` 加载七个左右的脚本块（每块最多 4 MiB UTF-8）。所有字体以内嵌数据加载，第三方和字体许可随插件分发。
 
@@ -36,7 +36,7 @@ npm run typecheck
 
 ## 权限和文件
 
-安装时明确授权“写入插件自身数据”。仅 `commit_scene` 可使用这份有限授权；模型调用不能借用页面自动保存授权。创建、导入、副本和工作区导出沿用普通工具确认。
+安装时批准工作台渲染和 MCP Apps 所需权限。启用页面自动保存时，明确授权“写入插件自身数据”。仅 `commit_scene` 可使用这份有限授权；模型调用不能借用页面自动保存授权。创建、导入、副本和工作区导出沿用普通工具确认。
 
 场景写入宿主绑定的插件数据目录 `sessions/<会话摘要>/documents.sqlite`。服务器要求宿主注入数据目录、会话摘要和工作区；缺少时拒绝启动，没有用户目录回退。页面不直接访问文件。
 

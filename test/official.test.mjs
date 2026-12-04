@@ -73,6 +73,21 @@ test('static desktop plugins use the market host baseline',()=>fixture(async({ro
  assert.deepEqual(catalog.plugins[0].requires,{host:'>=1.2.20'});
 }));
 
+test('a plugin can declare a higher minimum host version',()=>fixture(async({root})=>{
+ const inventoryFile=join(root,'marketplace.json');
+ const inventory=JSON.parse(await readFile(inventoryFile,'utf8'));
+ inventory.plugins[0].requires={host:'>=1.2.50'};
+ await writeFile(inventoryFile,JSON.stringify(inventory));
+ succeeds(run('build.mjs',root));
+ const catalog=JSON.parse(await readFile(join(root,'dist','marketplace.json')));
+ assert.deepEqual(catalog.plugins[0].requires,{host:'>=1.2.50'});
+ inventory.plugins[0].requires={host:'^1.2.50'};
+ await writeFile(inventoryFile,JSON.stringify(inventory));
+ const rejected=run('build.mjs',root);
+ assert.notEqual(rejected.status,0);
+ assert.match(rejected.stderr,/Invalid requires\.host/);
+}));
+
 test('uncommitted official changes build as previews and cannot publish',()=>fixture(async({root,plugin,commit})=>{
  await writeFile(join(plugin,'main.mjs'),'export const value = 2;');succeeds(run('build.mjs',root));
  const provenance=JSON.parse(await readFile(join(root,'dist','build-provenance.json')));assert.equal(provenance.commit,commit);assert.equal(provenance.preview,true);

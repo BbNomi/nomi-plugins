@@ -13,7 +13,10 @@
     {
       "id": "dev.vykor.excalidraw",
       "category": "productivity",
-      "localPath": "plugins/excalidraw"
+      "localPath": "plugins/excalidraw",
+      "requires": {
+        "host": ">=1.2.50"
+      }
     },
     {
       "id": "vykor.knowledge-work",
