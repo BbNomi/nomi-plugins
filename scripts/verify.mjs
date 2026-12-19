@@ -2,8 +2,10 @@ import { readFile } from 'node:fs/promises';
 import { basename } from 'node:path';
 import JSZip from 'jszip';
 import { digest, requireManifestPath, safePath, validateInventory } from './lib.mjs';
+import { requireLocalServiceConfirmation } from './local-services.mjs';
 import { readProvenance } from './provenance.mjs';
 
+const inventory = JSON.parse(await readFile('marketplace.json'));
 const provenance = await readProvenance('dist');
 const index = JSON.parse(await readFile('dist/marketplace.json'));
 validateInventory(index, { allowLocal: false });
@@ -33,6 +35,12 @@ for (const plugin of index.plugins) {
   const manifest = JSON.parse(await zip.file(requireManifestPath(names, plugin.name)).async('string'));
   if (manifest.id !== plugin.id || manifest.version !== plugin.version || !names.has(plugin.name + '/LICENSE')) {
     throw Error('Manifest/license mismatch');
+  }
+  if (manifest.components?.desktop) {
+    const desktop = zip.file(plugin.name + '/' + safePath(manifest.components.desktop));
+    if (!desktop) throw Error('Missing desktop declaration');
+    const spec = inventory.plugins.find(entry => entry.id === plugin.id);
+    requireLocalServiceConfirmation(manifest, JSON.parse(await desktop.async('string')), spec?.confirmLocalServices);
   }
 }
 

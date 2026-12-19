@@ -6,6 +6,7 @@ import {digest} from './lib.mjs';
 import {assertPublishable,marketRepositoryName} from './provenance.mjs';
 
 const {commit}=await assertPublishable(resolve('.'));
+await import('./verify.mjs');
 const index=JSON.parse(await readFile('dist/marketplace.json'));
 
 function gh(args){

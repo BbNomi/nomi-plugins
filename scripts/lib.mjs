@@ -2,6 +2,7 @@ import {readFile,readdir,lstat} from 'node:fs/promises';
 import {join,posix} from 'node:path';
 import {createHash} from 'node:crypto';
 import JSZip from 'jszip';
+import {warnLocalServices} from './local-services.mjs';
 export const digest=b=>createHash('sha256').update(b).digest('hex');
 export const version=/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 export function safePath(p){if(typeof p!=='string'||!p||p.includes('\\')||p.startsWith('/')||/^[a-z]:/i.test(p)||p.split('/').includes('..'))throw Error(`Unsafe path: ${p}`);return p.replace(/^\.\//,'');}
@@ -97,6 +98,7 @@ export async function pack(root){
    check(entries);
    const declaration=JSON.parse(files.get(safePath(entries)));
    if(declaration.schemaVersion!==1 || !declaration.slots || Array.isArray(declaration.slots) || typeof declaration.slots!=='object')throw Error('Invalid desktop slots');
+   warnLocalServices(declaration,manifest.id);
    for(const slots of Object.values(declaration.slots)){
     if(!Array.isArray(slots))throw Error('Invalid desktop slot');
     for(const slot of slots)for(const field of ['html','image','cover'])if(slot[field]!==undefined)check(slot[field]);
