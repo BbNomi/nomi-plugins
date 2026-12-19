@@ -179,3 +179,44 @@ test('verify rejects ZIP containing both canonical and legacy manifests',()=>fix
  assert.notEqual(result.status,0,result.stdout);
  assert.match(result.stderr,/exactly one.*manifest/i);
 }));
+
+test('only a version and origin specific confirmation permits publishing a local-service plugin',()=>fixture(async({root,plugin})=>{
+ const path=join(plugin,'.bobannomi-plugin/plugin.json');
+ const manifest=JSON.parse(await readFile(path));
+ manifest.components={desktop:'./desktop.json'};
+ await writeFile(path,JSON.stringify(manifest));
+ await rm(join(plugin,'package.json'));
+ await rm(join(plugin,'package-lock.json'));
+ await writeFile(join(plugin,'desktop.json'),JSON.stringify({schemaVersion:1,slots:{
+   'main.page':[{id:'app',url:'http://localhost:8083/index?token=hidden'}],
+   'tools.panel':[{id:'api',html:'./panel.html',network:{allowedOrigins:['http://localhost:8083','https://[::1]:444','https://localhost.example.com']}}],
+ }}));
+ await writeFile(join(plugin,'panel.html'),'<title>Panel</title>');
+ const commit=()=>{
+   git(root,['add','.']);
+   git(root,['-c','user.name=Test','-c','user.email=test@example.com','commit','-qm','test local dependency']);
+   return git(root,['rev-parse','HEAD']);
+ };
+ const first=commit();
+ const build=run('build.mjs',root);succeeds(build);
+ assert.match(build.stderr,/localhost:8083/);
+ assert.doesNotMatch(build.stderr,/token=|hidden|localhost\.example/);
+ const verify=run('verify.mjs',root);
+ assert.notEqual(verify.status,0);
+ assert.match(verify.stderr,/confirmLocalServices/);
+ assert.match(verify.stderr,/\[::1\]:444/);
+ assert.doesNotMatch(verify.stderr,/token=/);
+ assert.notEqual(run('check-publish.mjs',root,ci(first)).status,0);
+ const inventory=JSON.parse(await readFile(join(root,'marketplace.json')));
+ const confirm=async(version,origins)=>{
+   inventory.plugins[0].confirmLocalServices={version,origins};
+   await writeFile(join(root,'marketplace.json'),JSON.stringify(inventory));
+ };
+ const origins=['https://[::1]:444','http://localhost:8083'];
+ await confirm('0.9.0',origins);assert.notEqual(run('verify.mjs',root).status,0);
+ await confirm('1.0.0',origins.slice(1));assert.notEqual(run('verify.mjs',root).status,0);
+ await confirm('1.0.0',origins);
+ const confirmed=commit();
+ succeeds(run('build.mjs',root));succeeds(run('verify.mjs',root));succeeds(run('check-publish.mjs',root,ci(confirmed)));
+ assert.doesNotMatch(await readFile(join(root,'dist','marketplace.json'),'utf8'),/confirmLocalServices|localhost/);
+}));
