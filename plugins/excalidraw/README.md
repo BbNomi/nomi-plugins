@@ -6,10 +6,13 @@
 
 ## 构建与安装
 
+市场的构建检查会对该插件的完整锁文件运行 npm 审计，包含测试和构建依赖。上游 Excalidraw 和 Mermaid 转换器锁定了不同代的 nanoid，按使用方分别指定修复版本。Mermaid 的 KaTeX 和解析器使用的 lodash-es 也通过 overrides 更新。上游放宽限制后，可逐项移除覆盖，再运行以下验证。
+
 需要 Node.js 24 或更新版本（使用内置 SQLite）。在本目录执行：
 
 ```sh
 npm ci --ignore-scripts --legacy-peer-deps
+npm audit --package-lock-only --legacy-peer-deps --audit-level=low
 npm run build
 npm test
 npm run test:stdio

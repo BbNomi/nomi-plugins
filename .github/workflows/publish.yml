@@ -29,6 +29,9 @@ jobs:
           sudo apt-get install -y --no-install-recommends ripgrep
       - run: npm ci --ignore-scripts
       - run: npm test
+      - name: Audit Excalidraw runtime and development dependencies
+        working-directory: plugins/excalidraw
+        run: npm audit --package-lock-only --legacy-peer-deps --audit-level=low
       - run: npm run build
         env:
           MARKET_BUILD_COMMIT: ${{ github.sha }}
