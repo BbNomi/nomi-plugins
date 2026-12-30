@@ -37,11 +37,16 @@ for (const plugin of index.plugins) {
     || !names.has(plugin.name + '/LICENSE')) {
     throw Error('Manifest/license mismatch');
   }
+  let desktop = manifest.schemaVersion === 3 ? manifest : undefined;
   if (manifest.components?.desktop) {
-    const desktop = zip.file(plugin.name + '/' + safePath(manifest.components.desktop));
-    if (!desktop) throw Error('Missing desktop declaration');
+    if (desktop) throw Error('Use views in a v3 plugin manifest');
+    const declaration = zip.file(plugin.name + '/' + safePath(manifest.components.desktop));
+    if (!declaration) throw Error('Missing desktop declaration');
+    desktop = JSON.parse(await declaration.async('string'));
+  }
+  if (desktop) {
     const spec = inventory.plugins.find(entry => entry.id === plugin.id);
-    requireLocalServiceConfirmation(manifest, JSON.parse(await desktop.async('string')), spec?.confirmLocalServices);
+    requireLocalServiceConfirmation(manifest, desktop, spec?.confirmLocalServices);
   }
 }
 

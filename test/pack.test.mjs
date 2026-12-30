@@ -125,8 +125,20 @@ test('session trajectory v3 package does not carry its retired desktop declarati
   const result=await pack(root);
   const archive=await JSZip.loadAsync(result.bytes);
   assert.equal(result.name,'session-trajectory');
-  assert.equal(archive.file('session-trajectory/ui/desktop.json'),null);
-  assert.ok(archive.file('session-trajectory/ui/trajectory.html'));
+  const files=Object.values(archive.files).filter(file=>!file.dir).map(file=>file.name).sort();
+  assert.deepEqual(files,[
+    'session-trajectory/.bobannomi-plugin/plugin.json','session-trajectory/LICENSE',
+    'session-trajectory/README.md','session-trajectory/ui/trajectory.html',
+  ]);
+  const manifest=JSON.parse(await archive.file(files[0]).async('string'));
+  assert.deepEqual(manifest.views.trajectory,{
+    slot:'conversation.view',title:'轨迹',entry:'./ui/trajectory.html',
+    permissions:['session.readContent','navigation.revealMessage'],
+  });
+  const html=await archive.file('session-trajectory/ui/trajectory.html').async('string');
+  assert.match(html,/nomi\.connect\(/);
+  assert.match(html,/--bobannomi-foreground/);
+  assert.doesNotMatch(html,/vykor\.desktop|bobannomi\.plugin-view/);
 });
 
 function compareVersion(left,right){

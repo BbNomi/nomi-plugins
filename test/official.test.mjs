@@ -215,17 +215,27 @@ test('verify rejects ZIP containing both canonical and legacy manifests',()=>fix
  assert.match(result.stderr,/exactly one.*manifest/i);
 }));
 
-test('only a version and origin specific confirmation permits publishing a local-service plugin',()=>fixture(async({root,plugin})=>{
+for (const schemaVersion of [1,3]) test(`v${schemaVersion} local services require exact version and origin confirmation`,()=>fixture(async({root,plugin})=>{
  const path=join(plugin,'.bobannomi-plugin/plugin.json');
  const manifest=JSON.parse(await readFile(path));
- manifest.components={desktop:'./desktop.json'};
+ const url='http://localhost:8083/index?token=hidden';
+ const network={allowedOrigins:['http://localhost:8083','https://[::1]:444','https://localhost.example.com']};
+ if(schemaVersion===3){
+   const file=join(root,'marketplace.json'),inventory=JSON.parse(await readFile(file));
+   inventory.plugins[0].id=manifest.id='test.test-plugin';
+   await writeFile(file,JSON.stringify(inventory));
+   manifest.schemaVersion=3;
+   delete manifest.components;
+   manifest.views={app:{slot:'main.page',title:'App',entry:url},api:{slot:'tools.panel',title:'API',entry:'./panel.html',network}};
+ }else{
+   manifest.components={desktop:'./desktop.json'};
+   await writeFile(join(plugin,'desktop.json'),JSON.stringify({schemaVersion:1,slots:{
+     'main.page':[{id:'app',url}], 'tools.panel':[{id:'api',html:'./panel.html',network}],
+   }}));
+ }
  await writeFile(path,JSON.stringify(manifest));
  await rm(join(plugin,'package.json'));
  await rm(join(plugin,'package-lock.json'));
- await writeFile(join(plugin,'desktop.json'),JSON.stringify({schemaVersion:1,slots:{
-   'main.page':[{id:'app',url:'http://localhost:8083/index?token=hidden'}],
-   'tools.panel':[{id:'api',html:'./panel.html',network:{allowedOrigins:['http://localhost:8083','https://[::1]:444','https://localhost.example.com']}}],
- }}));
  await writeFile(join(plugin,'panel.html'),'<title>Panel</title>');
  const commit=()=>{
    git(root,['add','.']);

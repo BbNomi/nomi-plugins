@@ -194,7 +194,17 @@ export async function pack(root) {
       if (!view || typeof view !== 'object' || !view.slot || view.html !== undefined || view.capabilities !== undefined) {
         throw Error(`Invalid v3 view: ${id}`);
       }
-      for (const field of ['entry', 'image', 'cover', 'component']) if (view[field] !== undefined) check(view[field]);
+      if (view.entry !== undefined) {
+        if (/^https?:\/\//i.test(view.entry)) {
+          const url = URL.parse(view.entry);
+          if (!url || url.username || url.password || url.hostname.includes('*') ||
+              /[\s\\]/.test(view.entry) || view.entry.length > 2048 ||
+              (url.protocol === 'http:' && !['localhost','127.0.0.1','[::1]'].includes(url.hostname))) {
+            throw Error(`Invalid v3 page URL: ${id}`);
+          }
+        } else check(view.entry);
+      }
+      for (const field of ['image', 'cover', 'component']) if (view[field] !== undefined) check(view[field]);
       if (view.mcpApp?.server) {
         const declared = (components.mcpServers ?? []).some(file => {
           const config = JSON.parse(files.get(safePath(file)));
@@ -203,6 +213,7 @@ export async function pack(root) {
         if (!declared || !view.mcpApp.resourceUri?.startsWith('ui://')) throw Error(`Invalid MCP App binding: ${id}`);
       }
     }
+    warnLocalServices(manifest, manifest.id);
   }
 
   const presentation = catalogPresentation(manifest);

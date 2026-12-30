@@ -1,16 +1,17 @@
 export function localServiceOrigins(desktop) {
   const origins = new Set();
-  for (const entries of Object.values(desktop.slots ?? {})) {
-    for (const entry of entries) {
-      if (entry.mcpApp || !(entry.html || entry.url)) continue;
-      for (const value of [entry.url, ...(entry.network?.allowedOrigins ?? [])]) {
-        if (!value) continue;
-        const url = URL.parse(value);
-        if (!url || !["http:", "https:"].includes(url.protocol)) continue;
-        const host = url.hostname.replace(/\.$/, "");
-        if (host === "localhost" || host.endsWith(".localhost") || host === "[::1]" || /^127(?:\.\d+){3}$/.test(host)) {
-          origins.add(url.origin);
-        }
+  const v3 = desktop.schemaVersion === 3;
+  const entries = v3 ? Object.values(desktop.views ?? {}) : Object.values(desktop.slots ?? {}).flat();
+  for (const entry of entries) {
+    const page = v3 ? entry.entry : entry.url ?? entry.html;
+    if (entry.mcpApp || !page) continue;
+    for (const value of [page, ...(entry.network?.allowedOrigins ?? [])]) {
+      if (!value) continue;
+      const url = URL.parse(value);
+      if (!url || !["http:", "https:"].includes(url.protocol)) continue;
+      const host = url.hostname.replace(/\.$/, "");
+      if (host === "localhost" || host.endsWith(".localhost") || host === "[::1]" || /^127(?:\.\d+){3}$/.test(host)) {
+        origins.add(url.origin);
       }
     }
   }
