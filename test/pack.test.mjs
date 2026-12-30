@@ -110,7 +110,7 @@ test('official market keeps six plugins and all active packages use v3 above the
   ]);
   assert.deepEqual(inventory.plugins.map(plugin=>plugin.id).sort(),[...deployed.keys()].sort());
   for(const spec of inventory.plugins){
-    assert.equal(spec.requires?.host,'>=1.2.54');
+    assert.equal(spec.requires?.host,'>=1.2.67');
     const slug=spec.localPath.slice('plugins/'.length);
     const manifest=JSON.parse(await readFile(new URL(`../${spec.localPath}/.bobannomi-plugin/plugin.json`,import.meta.url)));
     assert.equal(slug,spec.id.split('.').at(-1));

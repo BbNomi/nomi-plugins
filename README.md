@@ -36,7 +36,7 @@ npm run verify
 
 收录第三方源码时，请先审查构建将执行的脚本和所选提交。压缩大小不超过 100 MiB，解压总量不超过 250 MiB，文件数量不超过 5000。禁止链接、路径逃逸、预发布版本、缺失清单/许可证/组件入口。
 
-公开市场索引仍使用 schema v1，包内插件清单可使用宿主支持的 v3。v3 清单的 `name` 作为展示名，归档目录、下载文件名和版本标签继续使用稳定插件 ID 的末段。当前官方插件要求 BobanNomi `>=1.2.54`。公开格式与示例见 [CONTRACT.md](CONTRACT.md)，贡献流程见 [CONTRIBUTING.md](CONTRIBUTING.md)。目录说明：[官方插件](plugins/README.md)、[构建与发布脚本](scripts/README.md)、[市场工具测试](test/README.md)。分发工具采用 MIT；各插件附带自己的许可证。
+公开市场索引仍使用 schema v1，包内插件清单可使用宿主支持的 v3。v3 清单的 `name` 作为展示名，归档目录、下载文件名和版本标签继续使用稳定插件 ID 的末段。当前官方插件要求 BobanNomi `>=1.2.67`。公开格式与示例见 [CONTRACT.md](CONTRACT.md)，贡献流程见 [CONTRIBUTING.md](CONTRIBUTING.md)。目录说明：[官方插件](plugins/README.md)、[构建与发布脚本](scripts/README.md)、[市场工具测试](test/README.md)。分发工具采用 MIT；各插件附带自己的许可证。
 
 ## 插件展示信息
 

@@ -20,7 +20,7 @@
       "sha256": "<64 lowercase hex characters from actual ZIP>",
       "size": 12345
     },
-    "requires": {"host": ">=1.2.54", "node": ">=22.0.0"},
+    "requires": {"host": ">=1.2.67", "node": ">=22.0.0"},
     "source": {
       "repository": "https://github.com/BbNomi/nomi-plugins",
       "commit": "<40 lowercase hex characters>",
@@ -40,7 +40,7 @@
 
 上述是公开索引格式，不含 `localPath` 或预览字段。根目录的收录清单另允许本仓官方条目写 `{ "id": "dev.vykor.excalidraw", "category": "development", "localPath": "plugins/excalidraw" }`；每项必须在 `localPath` 和 `source` 中二选一。`localPath` 仅接受 `plugins/<name>` 直接子目录，真实路径位于本仓 `plugins/` 中，拒绝链接和路径回溯。构建后该条目的公开来源为 `{ "repository": "https://github.com/BbNomi/nomi-plugins", "commit": "<实际市场 checkout HEAD>", "path": "plugins/excalidraw" }`，既有插件 ID 不变。
 
-收录条目可单独声明 `requires.host`，格式为 `>=x.y.z`，构建时写入该插件的公开索引。省略时沿用市场默认的 `>=1.2.54`。当前六个官方插件都声明 `>=1.2.54`，发布前仍须按实际包含且通过验收的桌面版本复核。
+收录条目可单独声明 `requires.host`，格式为 `>=x.y.z`，构建时写入该插件的公开索引。省略时沿用市场默认的 `>=1.2.67`。当前六个官方插件都声明 `>=1.2.67`，发布前仍须按实际包含且通过验收的桌面版本复核。
 
 官方插件从 Git 已跟踪和未忽略的新文件创建干净临时快照，忽略的旧构建输出不进入快照。`dist/build-provenance.json` 独立记录 `schemaVersion: 1`、市场仓库、实际 `commit`、布尔值 `preview` 及 `catalogSha256`。工作区开始或结束时不干净即为预览，提交字段仍记录真实 HEAD；预览不声称未提交文件已存在于该提交，且禁止发布。该文件随内部 CI 构建产物传递，不部署到公开 Pages，也不改变宿主公开索引解析。发布前验证凭据、索引摘要、干净检出及 main 分支 CI 的实际 SHA；PR 和非 main 手动运行均不能发布。
 

@@ -42,7 +42,7 @@ test('official build records actual market commit and excludes ignored stale out
  assert.deepEqual(index.plugins[0].source,{repository:'https://github.com/BbNomi/nomi-plugins',commit,path:'plugins/test-plugin'});
  assert.equal(index.plugins[0].artifact.url,'https://github.com/BbNomi/nomi-plugins/releases/download/test-plugin-v1.0.0/test-plugin-1.0.0.zip');
  assert.equal(index.plugins[0].localPath,undefined,'authoring-only fields must not enter public schema');
- assert.deepEqual(index.plugins[0].requires,{host:'>=1.2.54'});
+ assert.deepEqual(index.plugins[0].requires,{host:'>=1.2.67'});
  const zip=await JSZip.loadAsync(await readFile(join(root,'dist','test-plugin-1.0.0.zip')));
  assert.ok(zip.file('test-plugin/.bobannomi-plugin/plugin.json'));
  assert.equal(zip.file('test-plugin/.vykor-plugin/plugin.json'),null);
@@ -70,7 +70,7 @@ test('static desktop plugins use the market host baseline',()=>fixture(async({ro
  succeeds(run('build.mjs',root));
  const catalog=JSON.parse(await readFile(join(root,'dist','marketplace.json')));
  assert.deepEqual(catalog.plugins[0].componentTypes,['desktop']);
- assert.deepEqual(catalog.plugins[0].requires,{host:'>=1.2.54'});
+ assert.deepEqual(catalog.plugins[0].requires,{host:'>=1.2.67'});
 }));
 
 test('a plugin can declare a higher minimum host version',()=>fixture(async({root})=>{
