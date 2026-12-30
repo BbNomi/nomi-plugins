@@ -1,13 +1,19 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 3,
   "id": "example.session-trajectory",
-  "name": "session-trajectory",
-  "displayName": "会话轨迹",
+  "name": "会话轨迹",
   "description": "按会话顺序查看用户消息、助手回复与工具调用，可定位到原消息。",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "license": "MIT",
-  "components": { "desktop": "./ui/desktop.json" },
-  "permissions": {
-    "desktop": ["render", "session.readContent", "navigation.revealMessage"]
+  "views": {
+    "trajectory": {
+      "slot": "conversation.view",
+      "title": "轨迹",
+      "entry": "./ui/trajectory.html",
+      "permissions": [
+        "session.readContent",
+        "navigation.revealMessage"
+      ]
+    }
   }
 }

@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { basename } from 'node:path';
 import JSZip from 'jszip';
-import { digest, requireManifestPath, safePath, validateInventory } from './lib.mjs';
+import { digest, packageName, requireManifestPath, safePath, validateInventory } from './lib.mjs';
 import { requireLocalServiceConfirmation } from './local-services.mjs';
 import { readProvenance } from './provenance.mjs';
 
@@ -33,7 +33,8 @@ for (const plugin of index.plugins) {
   if (total > 250 * 1024 * 1024) throw Error('Extracted limit');
 
   const manifest = JSON.parse(await zip.file(requireManifestPath(names, plugin.name)).async('string'));
-  if (manifest.id !== plugin.id || manifest.version !== plugin.version || !names.has(plugin.name + '/LICENSE')) {
+  if (manifest.id !== plugin.id || manifest.version !== plugin.version || packageName(manifest) !== plugin.name
+    || !names.has(plugin.name + '/LICENSE')) {
     throw Error('Manifest/license mismatch');
   }
   if (manifest.components?.desktop) {

@@ -1,21 +1,19 @@
 # 正式插件源码
 
-这里存放由插件市场单独分发的 8 个插件。桌面应用不再附带这些插件的归档，也不提供专门的内置安装入口；用户在“插件 → 浏览市场”选择安装。已有安装、授权和插件数据继续保留。
+这里存放官方市场当前分发的 6 个插件。桌面应用不再附带这些插件的归档，也不提供专门的内置安装入口；用户在“插件 → 浏览市场”选择安装。已有安装、授权和插件数据继续保留。`workbench-slots` 和 `sancun-dongtian` 已从市场下架，源码目录保留作历史记录，不进入索引或构建。
 
 | 目录 | 用途 | 构建入口 |
 | --- | --- | --- |
 | [xerj-search](./xerj-search/README.md) | 可关闭的本机代码与文本资料检索，保留 Grep 回退 | `npm run build` |
+| [github](./github/README.md) | GitHub 工作流技能 | `npm run build` |
 | [excalidraw](./excalidraw/README.md) | 对话侧栏画板、自动保存、引用选区和导出 | `npm run build` |
 | [knowledge-work](./knowledge-work/README.md) | 研究、资料整理和写作 | `npm run build` |
 | [office-work](./office-work/README.md) | Word、Excel、PPT 文档操作 | `npm run build` |
-| [github](./github/README.md) | GitHub 工作流技能 | `npm run build` |
 | [session-trajectory](./session-trajectory/README.md) | 在会话中浏览消息和工具调用 | 打包已构建的离线页面 |
-| [workbench-slots](./workbench-slots/README.md) | 会话速览、任务模板和发送前检查 | 打包已构建的离线页面 |
-| [sancun-dongtian](./sancun-dongtian/README.md) | 在工作台浮窗中观赏和打理像素修仙庭院 | 打包已构建的离线页面 |
 
 每个插件在 `.bobannomi-plugin/plugin.json` 声明身份、版本、入口和权限，许可证随插件分发。需要 npm 构建的插件也有依赖锁和检查命令。新增本仓官方插件放在这里，并在根 `marketplace.json` 写 `localPath: "plugins/<name>"`；插件 ID 保持稳定。插件后端、界面、Skill 和测试随对应插件维护，不放入桌面宿主代码。
 
-会话轨迹、纸鹤任务助手和三寸洞天的页面分别在 BobanNomi 仓库的 `plugins/session-trajectory`、`examples/plugins/workbench-slots` 和 `plugins/sancun-dongtian` 构建。离线 HTML 随本仓的桌面声明一起发布。
+会话轨迹的 v3 清单、源码和已构建离线页面随市场维护，市场打包已构建页面，不运行依赖宿主仓库工具的页面构建脚本。纸鹤任务助手和三寸洞天已停止市场分发，旧源码和许可证仍留在 `plugins/workbench-slots` 与 `plugins/sancun-dongtian`，不会被当前清单打包。
 
 ## 发布与状态
 

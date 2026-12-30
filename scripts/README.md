@@ -7,7 +7,7 @@
 | `build.mjs` | 读取清单、清理旧输出、依次构建及打包、记录实际市场提交 |
 | `sources.mjs` | 选择本仓官方临时快照或外部固定提交；官方快照只复制 Git 可见源码 |
 | `checkouts.mjs` | 按仓库与提交创建外部检出，验证目录边界，并在本次构建后清理全部临时目录 |
-| `lib.mjs` | 收录与公开来源校验；来源路径须为客户端接受的真实子目录，组件入口另按原规则检查；许可证、归档限额和确定性 ZIP |
+| `lib.mjs` | 收录与公开来源校验；支持包内 v1/v3 清单，v3 展示名与稳定归档 slug 分离；来源路径须为客户端接受的真实子目录，并检查组件入口、MCP App 视图、许可证、归档限额和确定性 ZIP |
 | `provenance.mjs` | 记录 HEAD、工作区预览状态和索引摘要；发布时核对 main CI 及实际提交 |
 | `local-services.mjs` | 汇总页面和 API 的本机来源。构建时警告，发布前按实际 ZIP 和收录清单的 `confirmLocalServices` 核对版本和来源。 |
 | `verify.mjs` | 验证构建凭据、公开索引、归档摘要、大小及 `.bobannomi-plugin/plugin.json` |

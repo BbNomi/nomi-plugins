@@ -1,11 +1,23 @@
 # 会话轨迹
 
-在聊天的「轨迹」标签中查看用户消息、助手回复和工具调用。记录按用户消息分组，可以搜索已加载的记录、查看工具的公开参数和结果，或定位到原消息。界面采用透明底色，沿用工作台的会话背景。需要支持工作台槽位的 Nomi Desktop。
+在桌面会话的「轨迹」标签中浏览用户消息、助手回复和工具调用。顶部按记录顺序定位，列表以用户消息分组。搜索当前已加载的记录，选择工具可查看状态、公开参数和结果，也可定位到对话中的原消息。
 
-从插件市场安装后，为插件启用读取会话内容的权限。若要使用「定位原消息」，还需批准定位消息的权限。插件通过 Nomi 的工作台接口读取当前会话的已获准内容。
+## 安装
 
-## 更新离线页面
+可以从[插件市场](https://bbnomi.github.io/nomi-plugins/)安装「会话轨迹」，也可以构建下面的离线 ZIP。
 
-页面源文件在 BobanNomi 仓库的 `plugins/session-trajectory`。在该仓库根目录运行 `node plugins/session-trajectory/build.mjs`，会把页面与 `@bobannomi/plugin-view` 一起打进 `ui/trajectory.html`。更新分发时同步根清单、桌面声明、生成页面和许可证，并递增插件版本。
+在 BobanNomi 宿主仓库根目录执行下面的命令，重新生成离线页面 `ui/trajectory.html` 和可导入的 `.plugin-dist/session-trajectory.zip`。1.1.0 需要支持插件清单 v3 的工作台。页面通过宿主注入的 `window.nomi.connect()` 连接，打包时只引用桌面 SDK 的类型。
 
-当前离线页面构建自 BobanNomi 提交 `967d060fff53f3f7cac3987ca8f902f924ab0d2a`。
+```sh
+node plugins/session-trajectory/build.mjs
+```
+
+在桌面打开「插件 → 添加扩展 → 导入插件包」，选择 ZIP 并批准桌面显示、阅读会话内容和定位原消息。打开一个会话后，点击「对话」旁的「轨迹」。
+
+## 数据从哪里来
+
+页面可见后订阅会话。隐藏期间暂停读取，再次显示时恢复分页和未完成的详情。会话失效或页面连接关闭时，清空已显示的消息、搜索和详情，忽略迟到的结果。
+
+宿主按授权分页返回当前会话可读的记录。插件收到会话更新后重新读取，选择工具时才请求详情。宿主过滤内部字段，并为截断的内容提供标记。顶部轨道表示记录顺序，插件接口目前没有真实调用耗时、历史工具 Schema、子调用关系或内部上下文。
+
+[根清单](.bobannomi-plugin/plugin.json)中的 `views.trajectory` 声明会话槽位和页面文件。页面布局和样式在 [trajectory.template.html](trajectory.template.html)，交互与读取逻辑在 [trajectory.ts](trajectory.ts)。修改后重新构建离线页面和 ZIP。

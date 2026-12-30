@@ -7,6 +7,12 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 
 const script=fileURLToPath(new URL('../scripts/secrets.mjs',import.meta.url));
+const validator=fileURLToPath(new URL('../scripts/validate.mjs',import.meta.url));
+test('plugin validation accepts the v3 display name while keeping the ID-based package slug',()=>{
+  const result=spawnSync(process.execPath,[validator],{encoding:'utf8'});
+  assert.equal(result.status,0,result.stderr+'\n'+result.stdout);
+  assert.match(result.stdout,/Validated dev\.vykor\.github@1\.0\.3/);
+});
 test('installed helper help is standalone and read-only',()=>{
   const output=execFileSync(process.execPath,[script,'--help'],{encoding:'utf8'});
   assert.match(output,/preview/);assert.match(output,/expected-account/);assert.match(output,/unknown/);

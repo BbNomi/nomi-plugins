@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>会话轨迹</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --field: var(--bobannomi-desktop-field, light-dark(#fff, #1b1d21));
+      --foreground: var(--bobannomi-foreground, light-dark(#1a1c1f, #e6e8ec));
+      --muted: var(--bobannomi-muted-foreground, light-dark(#5e6570, #a5acb7));
+      --surface: var(--bobannomi-muted, light-dark(#f7f8fa, #212429));
+      --hover: var(--bobannomi-accent, light-dark(#f2f4f7, #272b32));
+      --selected: var(--bobannomi-desktop-selected, light-dark(#eaedf2, #303640));
+      --border: var(--bobannomi-desktop-rule, light-dark(#e2e5ea, #363b44));
+      --focus: var(--bobannomi-desktop-focus, light-dark(#2c61a6, #9cbfff));
+      --radius: var(--bobannomi-radius, 7px);
+      --gutter: min(var(--bobannomi-desktop-gap, 24px), clamp(12px, 2.5vw, 24px));
+      --font-mono: var(--bobannomi-font-mono, "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace);
+      color: var(--foreground);
+      font: var(--bobannomi-ui-font-size, 14px)/1.55 var(--bobannomi-font-sans, Inter, "Noto Sans SC", "Segoe UI", system-ui, sans-serif);
+    }
+
+    :root[data-theme="light"] { color-scheme: light; }
+    :root[data-theme="dark"] { color-scheme: dark; }
+    :root, body, .trace-overview, #trace-inspector { background: transparent; }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    [hidden] { display: none !important; }
+    ::selection {
+      background: var(--bobannomi-selection, Highlight);
+      color: var(--bobannomi-selection-foreground, HighlightText);
+    }
+
+    h1, h2, h3, p, pre { margin: 0; }
+    button, input { color: inherit; font: inherit; }
+    button {
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      color: var(--muted);
+      cursor: default;
+    }
+
+    :focus-visible {
+      outline: 1px solid currentColor;
+      outline-offset: -1px;
+    }
+
+    #trace-search:focus {
+      outline: none;
+      border-color: color-mix(in srgb, var(--foreground) 55%, var(--field));
+    }
+
+    @media (forced-colors: active) {
+      #trace-search:focus { border-color: Highlight; }
+    }
+
+    .trace-app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    .trace-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 12px;
+      flex: none;
+      min-height: calc(var(--bobannomi-control-height, 36px) + 20px);
+      padding: 8px var(--gutter);
+    }
+
+    .trace-toolbar h1 {
+      flex: none;
+      margin-inline-end: auto;
+      font-size: var(--bobannomi-ui-font-size-lg, 16px);
+      font-weight: 650;
+      letter-spacing: .01em;
+    }
+
+    .trace-search-label {
+      position: relative;
+      display: flex;
+      align-items: center;
+      flex: 1 1 calc(4em + 46px);
+      min-width: 0;
+      max-width: 228px;
+    }
+
+    .trace-search-label::before,
+    .trace-search-label::after {
+      position: absolute;
+      left: 12px;
+      pointer-events: none;
+      content: "";
+    }
+
+    .trace-search-label::before {
+      width: 8px;
+      height: 8px;
+      border: 1.4px solid var(--muted);
+      border-radius: 50%;
+      transform: translateY(-1px);
+    }
+
+    .trace-search-label::after {
+      width: 5px;
+      height: 1.4px;
+      border-radius: 1px;
+      background: var(--muted);
+      transform: translate(8px, 4px) rotate(45deg);
+    }
+
+    #trace-search {
+      width: 100%;
+      min-width: 0;
+      height: var(--bobannomi-control-height, 34px);
+      padding: 0 12px 0 34px;
+      border: 1px solid var(--bobannomi-desktop-field-edge, color-mix(in srgb, var(--border) 83%, var(--muted)));
+      border-radius: var(--radius);
+      background: var(--field);
+      box-shadow: var(--bobannomi-control-shadow, none);
+      font-size: var(--bobannomi-ui-font-size-sm, 13px);
+    }
+
+    #trace-search::placeholder { color: var(--muted); }
+
+    #trace-collapse,
+    .trace-more,
+    .trace-action {
+      min-height: var(--bobannomi-control-height, 32px);
+      padding: 4px 12px;
+      border-radius: var(--radius);
+      color: var(--muted);
+      font-size: var(--bobannomi-ui-font-size-sm, 13px);
+      font-weight: 550;
+    }
+
+    #trace-collapse { white-space: nowrap; }
+
+    #trace-collapse:enabled:hover,
+    #trace-collapse[aria-pressed="true"],
+    .trace-more:hover,
+    .trace-action:hover {
+      color: var(--foreground);
+      background: var(--hover);
+    }
+
+    .trace-overview {
+      flex: none;
+      padding: 10px var(--gutter) 14px;
+      border-block: 1px solid var(--border);
+    }
+
+    .trace-overview-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+
+    .trace-overview h2 {
+      font-size: var(--bobannomi-ui-font-size-xs, 12px);
+      font-weight: 650;
+    }
+
+    #trace-timeline-count {
+      color: var(--muted);
+      font-size: var(--bobannomi-ui-font-size-xs, 12px);
+      font-variant-numeric: tabular-nums;
+      text-align: end;
+    }
+
+    #trace-timeline {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .trace-lane {
+      display: grid;
+      grid-template-columns: 2.5em minmax(0, 1fr);
+      align-items: center;
+      gap: 8px;
+      min-height: 22px;
+    }
+
+    .trace-lane-label {
+      color: var(--muted);
+      font-size: var(--bobannomi-ui-font-size-xs, 12px);
+      white-space: nowrap;
+    }
+
+    .trace-lane-track {
+      display: grid;
+      grid-template-columns: repeat(var(--columns, 1), minmax(0, 1fr));
+      grid-auto-rows: 22px;
+      min-width: 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .trace-lane:last-child .trace-lane-track { border-bottom-color: transparent; }
+
+    [data-kind="user"] { --kind: var(--bobannomi-desktop-tip, light-dark(#246b68, #90d1cb)); }
+    [data-kind="assistant"] { --kind: var(--bobannomi-desktop-secondary, light-dark(#6553a3, #bdadf4)); }
+    [data-kind="tool"] { --kind: var(--bobannomi-desktop-caution, light-dark(#865421, #e6b47b)); }
+
+    .trace-mark {
+      position: relative;
+      display: block;
+      min-width: 0;
+      padding: 0;
+      border-radius: 4px;
+    }
+
+    .trace-mark::before {
+      position: absolute;
+      /* 留白画在标记内部，整列都可点击，窄栏也能显示最近的全部标记。 */
+      inset: 7px min(10%, 2px);
+      border-radius: 3px;
+      background: color-mix(in srgb, var(--kind, var(--focus)) 70%, var(--surface));
+      content: "";
+    }
+
+    .trace-mark:is(:hover, [aria-pressed="true"])::before {
+      background: var(--kind, var(--focus));
+    }
+
+    .trace-mark[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--kind, var(--focus)); }
+
+    [data-state="failed"] { --state: var(--bobannomi-destructive, light-dark(#a82c35, #ffa4aa)); }
+    [data-state="interrupted"], [data-state="stopped"] { --state: var(--bobannomi-status-warning, light-dark(#8a4b1e, #efb884)); }
+    [data-state="running"], [data-state="pending"] { --state: var(--bobannomi-file-link, light-dark(#28568e, #a0c7ff)); }
+    .trace-mark[data-state="failed"]::before {
+      inset-block: 5px;
+      border-radius: 1px;
+      background: color-mix(in srgb, var(--state) 80%, var(--surface));
+    }
+    .trace-mark:is([data-state="running"], [data-state="pending"])::before {
+      border: 1px solid var(--kind, var(--focus));
+      background: transparent;
+    }
+
+    #trace-workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) clamp(240px, 33%, 390px);
+      flex: 1 1 0;
+      min-height: 0;
+      min-width: 0;
+    }
+
+    #trace-ledger, #trace-detail-content {
+      min-width: 0;
+      min-height: 0;
+      overflow: auto;
+      overscroll-behavior: contain;
+      scrollbar-gutter: stable;
+      scrollbar-width: thin;
+      scrollbar-color: color-mix(in srgb, var(--foreground) 24%, transparent) transparent;
+    }
+
+    #trace-ledger {
+      padding: 6px var(--gutter) 16px;
+    }
+
+    .trace-round { border-bottom: 1px solid var(--border); }
+
+    .trace-round-toggle {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      min-height: var(--bobannomi-nav-row-height, 37px);
+      gap: 9px;
+      padding: 4px 8px;
+      border-radius: var(--radius);
+      text-align: start;
+      font-size: var(--bobannomi-ui-font-size-sm, 13px);
+      font-weight: 600;
+    }
+
+    .trace-round-toggle::before {
+      flex: none;
+      width: 6px;
+      height: 6px;
+      border: solid var(--muted);
+      border-width: 0 1.5px 1.5px 0;
+      transform: rotate(-45deg);
+      content: "";
+    }
+
+    .trace-round-toggle[aria-expanded="true"]::before { transform: translateY(-1px) rotate(45deg); }
+    .trace-round-toggle:hover, .trace-row:hover { background: var(--hover); }
+
+    .trace-round-count {
+      margin-inline-start: auto;
+      color: var(--muted);
+      font-size: var(--bobannomi-ui-font-size-xs, 12px);
+      font-weight: 400;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .trace-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+      min-width: 0;
+      min-height: var(--bobannomi-nav-row-height, 38px);
+      padding: 4px 8px 4px 16px;
+      gap: 8px;
+      border-radius: var(--radius);
+      text-align: start;
+      scroll-margin-block: 6px;
+    }
+
+    .trace-row[aria-pressed="true"] { background: var(--selected); }
+
+    .trace-row[aria-pressed="true"]::before {
+      position: absolute;
+      inset: 8px auto 8px 0;
+      width: 2px;
+      border-radius: 2px;
+      background: var(--kind, var(--focus));
+      content: "";
+    }
+
+    .trace-row-icon {
+      flex: none;
+      min-width: 2.7em;
+      padding: 2px 4px;
+      border-radius: 5px;
+      background: color-mix(in srgb, var(--kind, var(--focus)) 9%, transparent);
+      color: var(--kind, var(--muted));
+      font-size: var(--bobannomi-ui-font-size-xs, 12px);
+      font-weight: 600;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .trace-row-icon:empty {
+      position: relative;
+      width: 20px;
+      height: 20px;
+      min-width: 20px;
+      padding: 0;
+    }
+
+    .trace-row-icon:empty::before,
+    .trace-row-icon:empty::after {
+      position: absolute;
+      content: "";
+    }
+
+    [data-kind="user"] .trace-row-icon:empty::before {
+      top: 4px;
+      left: 8px;
+      width: 5px;
+      height: 5px;
+      border: 1px solid currentColor;
+      border-radius: 50%;
+    }
+
+    [data-kind="user"] .trace-row-icon:empty::after {
+      top: 10px;
+      left: 5px;
+      width: 11px;
+      height: 5px;
+      border: 1px solid currentColor;
+      border-bottom: 0;
+      border-radius: 6px 6px 1px 1px;
+    }
+
+    [data-kind="assistant"] .trace-row-icon:empty::before {
+      inset: 5px;
+      border: 1px solid currentColor;
+      border-radius: 5px;
+    }
+
+    [data-kind="assistant"] .trace-row-icon:empty::after {
+      width: 4px;
+      height: 4px;
+      left: 6px;
+      bottom: 4px;
+      border-left: 1px solid currentColor;
+      transform: rotate(15deg);
+      background: var(--field);
+    }
+
+    [data-kind="tool"] .trace-row-icon:empty::before {
+      inset: 5px 4px;
+      border: 1px solid currentColor;
+      border-radius: 3px;
+    }
+
+    [data-kind="tool"] .trace-row-icon:empty::after {
+      top: 8px;
+      left: 7px;
+      width: 4px;
+      height: 4px;
+      border: solid currentColor;
+      border-width: 1px 1px 0 0;
+      transform: rotate(45deg);
+    }
+
+    .trace-row-text {
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: var(--bobannomi-ui-font-size-sm, 13px);
+    }
+
+    .trace-row[data-kind="tool"] .trace-row-text {
+      font-family: var(--font-mono);
+      font-size: var(--bobannomi-ui-font-size-xs, 12px);
+    }
+
+    .trace-row-meta, .trace-row-status {
+      flex: none;
+      color: var(--muted);
+      font-size: var(--bobannomi-ui-font-size-xs, 12px);
+      white-space: nowrap;
+    }
+
+    .trace-row-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--state, var(--muted));
+    }
+
+    .trace-row-status[data-state]:not([data-state="completed"])::before {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: currentColor;
+      content: "";
+    }
+
+    .trace-empty {
+      max-width: 36ch;
+      margin: 16px 8px;
+      color: var(--muted);
+      font-size: var(--bobannomi-ui-font-size-sm, 13px);
+    }
+
+    .trace-more { display: block; margin: 8px auto 0; }
+
+    #trace-inspector {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      border-inline-start: 1px solid var(--border);
+    }
+
+    .trace-detail-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      flex: none;
+      min-height: 60px;
+      padding: 12px 12px 10px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .trace-detail-head > div { min-width: 0; }
+
+    #trace-detail-type {
+      display: block;
+      color: var(--kind, var(--muted));
+      font-size: var(--bobannomi-ui-font-size-xs, 12px);
+      font-weight: 600;
+    }
+
+    #trace-detail-type:empty { display: none; }
+
+    #trace-detail-title {
+      overflow-wrap: anywhere;
+      font-size: var(--bobannomi-ui-font-size, 14px);
+      font-weight: 650;
+    }
+
+    #trace-detail-close {
+      position: relative;
+      flex: none;
+      width: 28px;
+      height: 28px;
+      margin-top: -2px;
+      border-radius: 50%;
+      color: var(--muted);
+    }
+
+    #trace-detail-close::before,
+    #trace-detail-close::after {
+      position: absolute;
+      top: calc(50% - .75px);
+      left: calc(50% - 6px);
+      width: 12px;
+      height: 1.5px;
+      border-radius: 1px;
+      background: currentColor;
+      transform: rotate(45deg);
+      content: "";
+    }
+
+    #trace-detail-close::after { transform: rotate(-45deg); }
+    #trace-detail-close:hover { background: var(--hover); color: var(--foreground); }
+    #trace-workspace:not([data-inspecting="true"]) #trace-detail-close { display: none; }
+
+    #trace-detail-content {
+      flex: 1;
+      padding: var(--bobannomi-desktop-inset, 16px);
+      overflow-wrap: anywhere;
+    }
+
+    #trace-detail-content .trace-empty { margin: 0 0 12px; }
+
+    .trace-detail-meta {
+      color: var(--muted);
+      font-size: var(--bobannomi-ui-font-size-xs, 12px);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .trace-detail-section, .trace-detail-actions { margin-top: 14px; }
+    .trace-detail-section:first-child { margin-top: 0; }
+    .trace-detail-section h3 { margin-bottom: 5px; font-size: var(--bobannomi-ui-font-size-sm, 13px); font-weight: 650; }
+    .trace-detail-section p { white-space: pre-wrap; }
+    .trace-detail-section pre {
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      font: var(--bobannomi-code-font-size, 12px)/var(--bobannomi-code-line-height, 1.65) var(--font-mono);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      tab-size: 2;
+    }
+
+    .trace-detail-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    .trace-action { border: 1px solid var(--border); }
+
+    #trace-status {
+      flex: none;
+      color: var(--muted);
+      font-size: var(--bobannomi-ui-font-size-xs, 12px);
+    }
+
+    #trace-status:not(:empty) {
+      padding: 4px var(--gutter);
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 640px) {
+      #trace-workspace { grid-template-columns: minmax(0, 1fr); }
+      #trace-workspace:not([data-inspecting="true"]) #trace-inspector,
+      #trace-workspace[data-inspecting="true"] #trace-ledger { display: none; }
+      #trace-inspector { border-inline-start: 0; }
+      .trace-detail-head { min-height: 52px; }
+    }
+
+    @media (max-width: 390px) {
+      .trace-toolbar { gap: 8px; }
+      .trace-search-label { max-width: none; }
+      #trace-collapse { padding-inline: 6px; }
+      .trace-row-meta { display: none; }
+    }
+
+    @media (forced-colors: active) {
+      .trace-mark::before,
+      .trace-row[aria-pressed="true"]::before {
+        border: 1px solid ButtonText;
+      }
+
+      .trace-mark[aria-pressed="true"],
+      .trace-row[aria-pressed="true"] {
+        outline: 1px solid Highlight;
+        outline-offset: -1px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="trace-app">
+    <header class="trace-toolbar">
+      <h1>会话轨迹</h1>
+      <button id="trace-collapse" type="button" aria-pressed="false" disabled>
+        <span id="trace-collapse-label">折叠轮次</span>
+      </button>
+      <label class="trace-search-label">
+        <input id="trace-search" type="search" aria-label="搜索已加载的轨迹" placeholder="搜索记录" autocomplete="off">
+      </label>
+    </header>
+    <section class="trace-overview" aria-labelledby="trace-overview-title">
+      <div class="trace-overview-head">
+        <h2 id="trace-overview-title">事件顺序</h2>
+        <span id="trace-timeline-count"></span>
+      </div>
+      <div id="trace-timeline"></div>
+    </section>
+    <div id="trace-workspace" data-inspecting="false">
+      <section id="trace-ledger" aria-label="轨迹记录" tabindex="0">
+        <p class="trace-empty">正在读取会话记录…</p>
+      </section>
+      <aside id="trace-inspector" aria-labelledby="trace-detail-title">
+        <header class="trace-detail-head">
+          <div>
+            <span id="trace-detail-type"></span>
+            <h2 id="trace-detail-title">记录详情</h2>
+          </div>
+          <button id="trace-detail-close" type="button" aria-label="关闭详情" title="关闭详情"></button>
+        </header>
+        <div id="trace-detail-content">
+          <p class="trace-empty">选择一条记录以查看详情。</p>
+        </div>
+      </aside>
+    </div>
+    <p id="trace-status" role="status"></p>
+  </main>
+  <!-- OFFLINE_SCRIPT -->
+</body>
+</html>

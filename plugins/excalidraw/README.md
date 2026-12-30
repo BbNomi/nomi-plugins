@@ -2,7 +2,7 @@
 
 权威源码位于 `BbNomi/nomi-plugins` 的 `plugins/excalidraw`；源码、测试和市场打包在同一仓库维护。
 
-正式插件 `dev.vykor.excalidraw`，版本 `1.0.6`。在会话右侧的「新建工具标签」中选择「Excalidraw 画板」，也可从工具结果打开画板。在画板中绘图，连续编辑自动保存。可创建、导入、打开、重命名和切换画板，引用选中元素到聊天，并导出 `.excalidraw`、PNG、SVG。
+正式插件 `dev.vykor.excalidraw`，版本 `1.0.7`，清单使用 v3 MCP App 页面声明。在会话右侧的「新建工具标签」中选择「Excalidraw 画板」，也可从工具结果打开画板。在画板中绘图，连续编辑自动保存。可创建、导入、打开、重命名和切换画板，引用选中元素到聊天，并导出 `.excalidraw`、PNG、SVG。
 
 ## 构建与安装
 
@@ -16,7 +16,7 @@ npm run test:stdio
 npm run typecheck
 ```
 
-正式使用请在桌面“插件 → 浏览市场”安装 Excalidraw，不随应用附带。开发时可用 `nomi plugin link ./plugins/excalidraw`，正式安装可用桌面插件页导入包含下述文件的 ZIP（或使用 `nomi plugin install-local ./plugins/excalidraw` 并按实际权限批准）。构建后分发必须包含 `.bobannomi-plugin/plugin.json`、`mcp.json`、`ui/desktop.json`、整个 `dist/`、`skills/excalidraw/SKILL.md`、`LICENSE` 和 `licenses/`；安装后不需要 npm、网络服务或 CDN。`dist/` 是可重新构建的产物，未放入源码版本控制。
+正式使用请在桌面“插件 → 浏览市场”安装 Excalidraw，不随应用附带。开发时可用 `nomi plugin link ./plugins/excalidraw`，正式安装可用桌面插件页导入包含下述文件的 ZIP（或使用 `nomi plugin install-local ./plugins/excalidraw` 并按实际权限批准）。构建后分发必须包含 `.bobannomi-plugin/plugin.json`、`mcp.json`、MCP App 资源、整个 `dist/`、`skills/excalidraw/SKILL.md`、`LICENSE` 和 `licenses/`；安装后不需要 npm、网络服务或 CDN。`dist/` 是可重新构建的产物，未放入源码版本控制。
 
 主 HTML 小于 1 MiB，先通过官方 MCP Apps SDK 建立连接，再用标准 `resources/read` 加载七个左右的脚本块（每块最多 4 MiB UTF-8）。所有字体以内嵌数据加载，第三方和字体许可随插件分发。
 
@@ -46,7 +46,7 @@ npm run typecheck
 
 ## 来源与许可证
 
-移植自 [zai-org/zcode-plugins](https://github.com/zai-org/zcode-plugins/tree/413f8b688ee9b5bfc763a9cf5dd1fc5913be99cc/ui-plugins/excalidraw)，锁定提交 `413f8b688ee9b5bfc763a9cf5dd1fc5913be99cc`，上游插件 `0.3.4`，Excalidraw `0.18.1`、React `19.2.7`。复用上游场景处理、SQLite worker、局部操作、导出和界面，适配 Vykor 的清单、SDK 1.1.2、数据目录、保存回执与资源通知。
+移植自 [zai-org/zcode-plugins](https://github.com/zai-org/zcode-plugins/tree/413f8b688ee9b5bfc763a9cf5dd1fc5913be99cc/ui-plugins/excalidraw)，锁定提交 `413f8b688ee9b5bfc763a9cf5dd1fc5913be99cc`，上游插件 `0.3.4`，Excalidraw `0.18.1`、React `19.2.7`。复用上游场景处理、SQLite worker、局部操作、导出和界面，适配 Nomi 的 v3 清单、SDK 1.1.2、数据目录、保存回执与资源通知。
 
 插件图标沿用同一上游仓库的 `assets/excalidraw/icon.png`。
 

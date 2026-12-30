@@ -76,39 +76,149 @@ export function requireManifestPath(files, wrapper) {
   return expected;
 }
 
-export async function pack(root){
- const files=new Map();let total=0;
- async function walk(rel=''){for(const name of (await readdir(join(root,rel))).sort()){if(['node_modules','.git','.plugin-data','plugin-data','.runtime','data'].includes(name))continue;const p=posix.join(rel,name);safePath(p);const stat=await lstat(join(root,p));if(stat.isSymbolicLink()||(!stat.isFile()&&!stat.isDirectory()))throw Error(`Unsupported link/file ${p}`);if(stat.isDirectory())await walk(p);else{const bytes=await readFile(join(root,p));total+=bytes.length;if(total>250*1024*1024||files.size>=5000)throw Error('Payload limit exceeded');files.set(p,bytes);}}}await walk();
- const manifest=JSON.parse(files.get(requireManifestPath(files.keys())));if(manifest.schemaVersion!==1||!manifest.id||!manifest.name||!/^[a-z0-9][a-z0-9-]*$/.test(manifest.name)||!version.test(manifest.version))throw Error('Invalid manifest/version');manifest.license??=files.has('package.json')?JSON.parse(files.get('package.json')).license:undefined;if(!manifest.license||!files.get('LICENSE')?.length)throw Error('Missing license');
- function check(p){p=safePath(p);if(!files.has(p))throw Error(`Missing entrypoint/asset ${p}`);}
- function checkComponent(p,kind){
-  p=safePath(p);
-  if(files.has(p)){check(p);return;}
-  // The host recursively loads Markdown agents and SKILL.md directories.
-  // Executable/configuration components must still be actual files.
-  if(['agents','skills'].includes(kind)){
-   const prefix=p.endsWith('/')?p:`${p}/`;
-   const entries=[...files.keys()].filter(name=>name.startsWith(prefix));
-   if(entries.some(name=>kind==='agents'?/\.md$/i.test(name):/(?:^|\/)SKILL\.md$/.test(name)))return;
+// V3 manifest.name is user-facing, while archive paths and market URLs stay stable.
+export function packageName(manifest) {
+  const name = manifest.schemaVersion === 3 ? manifest.id.split('.').at(-1) : manifest.name;
+  if (typeof name !== 'string' || !/^[a-z0-9][a-z0-9-]*$/.test(name)) {
+    throw Error('Invalid plugin package name');
   }
-  throw Error(`Missing or invalid ${kind} entrypoint ${p}`);
- }
- const components=manifest.components??{};
- for(const [kind,entries]of Object.entries(components)){if(kind==='desktop'){
-   check(entries);
-   const declaration=JSON.parse(files.get(safePath(entries)));
-   if(declaration.schemaVersion!==1 || !declaration.slots || Array.isArray(declaration.slots) || typeof declaration.slots!=='object')throw Error('Invalid desktop slots');
-   warnLocalServices(declaration,manifest.id);
-   for(const slots of Object.values(declaration.slots)){
-    if(!Array.isArray(slots))throw Error('Invalid desktop slot');
-    for(const slot of slots)for(const field of ['html','image','cover'])if(slot[field]!==undefined)check(slot[field]);
-   }
-   continue;
+  return name;
+}
+
+export async function pack(root) {
+  const files = new Map();
+  let total = 0;
+
+  async function walk(rel = '') {
+    for (const name of (await readdir(join(root, rel))).sort()) {
+      if (['node_modules', '.git', '.plugin-data', 'plugin-data', '.runtime', 'data'].includes(name)) continue;
+      const path = posix.join(rel, name);
+      safePath(path);
+      const stat = await lstat(join(root, path));
+      if (stat.isSymbolicLink() || (!stat.isFile() && !stat.isDirectory())) throw Error(`Unsupported link/file ${path}`);
+      if (stat.isDirectory()) {
+        await walk(path);
+      } else {
+        const bytes = await readFile(join(root, path));
+        total += bytes.length;
+        if (total > 250 * 1024 * 1024 || files.size >= 5000) throw Error('Payload limit exceeded');
+        files.set(path, bytes);
+      }
+    }
   }
-  if(!['skills','agents','tools','mcpServers','apps','workflows'].includes(kind)||!Array.isArray(entries))throw Error('Invalid components');for(const entry of entries){const p=typeof entry==='string'?entry:entry.entry;checkComponent(p,kind);if(['apps','mcpServers'].includes(kind)){const config=JSON.parse(files.get(safePath(p)));if(kind==='mcpServers')for(const server of Object.values(config.servers??{})){if(server.command==='node'&&server.args?.[0]&&!server.args[0].startsWith('-'))check(server.args[0]);}function visit(v,key=''){if(typeof v==='string'&&['entry','entryPoint','html','script','path'].includes(key)&&v.startsWith('./')){const local=posix.join(posix.dirname(safePath(p)),v);if(!files.has(local))check(v);}else if(Array.isArray(v))v.forEach(x=>visit(x,key));else if(v&&typeof v==='object')for(const[k,x]of Object.entries(v))visit(x,k);}visit(config);}}}
- if(manifest.icon&&!manifest.icon.startsWith('data:')&&!manifest.icon.startsWith('https:'))check(manifest.icon);
- const presentation=catalogPresentation(manifest);
- const zip=new JSZip();for(const[p,b]of files)zip.file(`${manifest.name}/${p}`,b,{date:new Date('2000-01-01T00:00:00Z'),unixPermissions:0o100644,createFolders:false});const bytes=await zip.generateAsync({type:'nodebuffer',compression:'DEFLATE',compressionOptions:{level:9},platform:'UNIX'});if(bytes.length>100*1024*1024)throw Error('Archive limit exceeded');return{manifest,presentation,bytes,sha256:digest(bytes),size:bytes.length,componentTypes:Object.entries(components).filter(([,v])=>v.length).map(([k])=>k==='mcpServers'?'mcp':k)};
+  await walk();
+
+  const manifest = JSON.parse(files.get(requireManifestPath(files.keys())));
+  const validId = typeof manifest.id === 'string'
+    && /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/.test(manifest.id);
+  if (![1, 3].includes(manifest.schemaVersion) || !validId
+    || typeof manifest.name !== 'string' || !manifest.name.trim() || !version.test(manifest.version)) {
+    throw Error('Invalid manifest/version');
+  }
+  const name = packageName(manifest);
+  const v3 = manifest.schemaVersion === 3;
+  if (v3 && (manifest.displayName !== undefined || manifest.components?.desktop !== undefined)) {
+    throw Error('Use name and views in a v3 plugin manifest');
+  }
+  manifest.license ??= files.has('package.json') ? JSON.parse(files.get('package.json')).license : undefined;
+  if (!manifest.license || !files.get('LICENSE')?.length) throw Error('Missing license');
+
+  function check(path) {
+    path = safePath(path);
+    if (!files.has(path)) throw Error(`Missing entrypoint/asset ${path}`);
+  }
+
+  function checkComponent(path, kind) {
+    path = safePath(path);
+    if (files.has(path)) return;
+    // The host recursively loads Markdown agents and SKILL.md directories.
+    // Executable/configuration components must still be actual files.
+    if (['agents', 'skills'].includes(kind)) {
+      const prefix = path.endsWith('/') ? path : `${path}/`;
+      const entries = [...files.keys()].filter(file => file.startsWith(prefix));
+      if (entries.some(file => kind === 'agents' ? /\.md$/i.test(file) : /(?:^|\/)SKILL\.md$/.test(file))) return;
+    }
+    throw Error(`Missing or invalid ${kind} entrypoint ${path}`);
+  }
+
+  const components = manifest.components ?? {};
+  if (!components || typeof components !== 'object' || Array.isArray(components)) throw Error('Invalid components');
+  for (const [kind, entries] of Object.entries(components)) {
+    if (kind === 'desktop') {
+      check(entries);
+      const declaration = JSON.parse(files.get(safePath(entries)));
+      if (declaration.schemaVersion !== 1 || !declaration.slots || Array.isArray(declaration.slots)
+        || typeof declaration.slots !== 'object') throw Error('Invalid desktop slots');
+      warnLocalServices(declaration, manifest.id);
+      for (const slots of Object.values(declaration.slots)) {
+        if (!Array.isArray(slots)) throw Error('Invalid desktop slot');
+        for (const slot of slots) for (const field of ['html', 'image', 'cover']) {
+          if (slot[field] !== undefined) check(slot[field]);
+        }
+      }
+      continue;
+    }
+    if (!['skills', 'agents', 'tools', 'mcpServers', 'apps', 'workflows'].includes(kind) || !Array.isArray(entries)) {
+      throw Error('Invalid components');
+    }
+    for (const entry of entries) {
+      const path = typeof entry === 'string' ? entry : entry.entry;
+      checkComponent(path, kind);
+      if (!['apps', 'mcpServers'].includes(kind)) continue;
+      const config = JSON.parse(files.get(safePath(path)));
+      if (kind === 'mcpServers') {
+        for (const server of Object.values(config.servers ?? {})) {
+          if (server.command === 'node' && server.args?.[0] && !server.args[0].startsWith('-')) check(server.args[0]);
+        }
+      }
+      function visit(value, key = '') {
+        if (typeof value === 'string' && ['entry', 'entryPoint', 'html', 'script', 'path'].includes(key) && value.startsWith('./')) {
+          const local = posix.join(posix.dirname(safePath(path)), value);
+          if (!files.has(local)) check(value);
+        } else if (Array.isArray(value)) {
+          value.forEach(item => visit(item, key));
+        } else if (value && typeof value === 'object') {
+          for (const [childKey, child] of Object.entries(value)) visit(child, childKey);
+        }
+      }
+      visit(config);
+    }
+  }
+
+  if (manifest.service?.entry !== undefined) check(manifest.service.entry);
+  if (manifest.icon && !manifest.icon.startsWith('data:') && !manifest.icon.startsWith('https:')) check(manifest.icon);
+  if (v3 && manifest.views !== undefined) {
+    const views = manifest.views;
+    if (!views || typeof views !== 'object' || Array.isArray(views) || !Object.keys(views).length) throw Error('Invalid plugin views');
+    for (const [id, view] of Object.entries(views)) {
+      if (!view || typeof view !== 'object' || !view.slot || view.html !== undefined || view.capabilities !== undefined) {
+        throw Error(`Invalid v3 view: ${id}`);
+      }
+      for (const field of ['entry', 'image', 'cover', 'component']) if (view[field] !== undefined) check(view[field]);
+      if (view.mcpApp?.server) {
+        const declared = (components.mcpServers ?? []).some(file => {
+          const config = JSON.parse(files.get(safePath(file)));
+          return Object.hasOwn(config.servers ?? {}, view.mcpApp.server);
+        });
+        if (!declared || !view.mcpApp.resourceUri?.startsWith('ui://')) throw Error(`Invalid MCP App binding: ${id}`);
+      }
+    }
+  }
+
+  const presentation = catalogPresentation(manifest);
+  if (v3) presentation.displayName = manifest.name;
+  const componentTypes = Object.entries(components)
+    .filter(([, entries]) => Array.isArray(entries) ? entries.length : Boolean(entries))
+    .map(([kind]) => kind === 'mcpServers' ? 'mcp' : kind);
+  if (v3 && manifest.views && !componentTypes.includes('desktop')) componentTypes.push('desktop');
+
+  const zip = new JSZip();
+  for (const [path, bytes] of files) {
+    zip.file(`${name}/${path}`, bytes, { date: new Date('2000-01-01T00:00:00Z'), unixPermissions: 0o100644, createFolders: false });
+  }
+  const bytes = await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE', compressionOptions: { level: 9 }, platform: 'UNIX' });
+  if (bytes.length > 100 * 1024 * 1024) throw Error('Archive limit exceeded');
+  return { manifest, name, presentation, bytes, sha256: digest(bytes), size: bytes.length, componentTypes };
 }
 
 

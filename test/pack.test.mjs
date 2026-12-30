@@ -4,6 +4,7 @@ import {mkdtemp, mkdir, writeFile, readFile, rm} from 'node:fs/promises';
 import JSZip from 'jszip';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {pack, validateInventory} from '../scripts/lib.mjs';
 async function fixture(fn) { const dir=await mkdtemp(join(tmpdir(),'vykor-test-')); try {await mkdir(join(dir,'.bobannomi-plugin')); await writeFile(join(dir,'.bobannomi-plugin/plugin.json'),JSON.stringify({schemaVersion:1,id:'test.plugin',name:'test',version:'1.0.0',license:'MIT',components:{tools:[{entry:'./main.mjs'}]}})); await writeFile(join(dir,'LICENSE'),'MIT license'); await writeFile(join(dir,'main.mjs'),'export {};'); await fn(dir);} finally {await rm(dir,{recursive:true,force:true});} }
 test('identical payload has identical zip and digest',()=>fixture(async dir=>{const a=await pack(dir),b=await pack(dir);assert.deepEqual(a.bytes,b.bytes);assert.equal(a.sha256,b.sha256);}));
@@ -79,6 +80,60 @@ test('publishes author icons and introductions without rewriting the plugin arch
   const archive=await JSZip.loadAsync(result.bytes);
   assert.equal(JSON.parse(await archive.file('test/.bobannomi-plugin/plugin.json').async('string')).icon,manifest.icon);
 }));
+
+test('v3 packages keep the ID suffix as archive name and publish manifest name as display name',()=>fixture(async dir=>{
+  const path=join(dir,'.bobannomi-plugin/plugin.json');
+  const manifest={schemaVersion:3,id:'test.drawing-tool',name:'绘图工具',version:'1.0.0',license:'MIT',
+    components:{mcpServers:['./mcp.json']},
+    views:{drawing:{slot:'tools.panel',title:'绘图',mcpApp:{server:'board',resourceUri:'ui://board/panel.html'}}}};
+  await writeFile(path,JSON.stringify(manifest));
+  await writeFile(join(dir,'mcp.json'),JSON.stringify({servers:{board:{command:'node',args:['main.mjs']}}}));
+  await writeFile(join(dir,'main.mjs'),'export {};');
+  const result=await pack(dir);
+  assert.equal(result.name,'drawing-tool');
+  assert.equal(result.presentation.displayName,'绘图工具');
+  assert.deepEqual(result.componentTypes,['mcp','desktop']);
+  const archive=await JSZip.loadAsync(result.bytes);
+  assert.ok(archive.file('drawing-tool/.bobannomi-plugin/plugin.json'));
+  assert.equal(archive.file('绘图工具/.bobannomi-plugin/plugin.json'),null);
+  assert.equal(JSON.parse(await archive.file('drawing-tool/.bobannomi-plugin/plugin.json').async('string')).name,'绘图工具');
+  manifest.views.drawing.mcpApp.server='missing';
+  await writeFile(path,JSON.stringify(manifest));
+  await assert.rejects(pack(dir),/Invalid MCP App binding/);
+}));
+
+test('official market keeps six plugins and all active packages use v3 above the online versions',async()=>{
+  const inventory=JSON.parse(await readFile(new URL('../marketplace.json',import.meta.url)));
+  const deployed=new Map([
+    ['dev.vykor.xerj-search','0.2.2'],['dev.vykor.github','1.0.2'],['dev.vykor.excalidraw','1.0.6'],
+    ['vykor.knowledge-work','1.1.3'],['vykor.office-work','0.12.5'],['example.session-trajectory','1.0.1'],
+  ]);
+  assert.deepEqual(inventory.plugins.map(plugin=>plugin.id).sort(),[...deployed.keys()].sort());
+  for(const spec of inventory.plugins){
+    assert.equal(spec.requires?.host,'>=1.2.54');
+    const slug=spec.localPath.slice('plugins/'.length);
+    const manifest=JSON.parse(await readFile(new URL(`../${spec.localPath}/.bobannomi-plugin/plugin.json`,import.meta.url)));
+    assert.equal(slug,spec.id.split('.').at(-1));
+    assert.equal(manifest.id,spec.id);
+    assert.equal(manifest.schemaVersion,3);
+    assert.ok(compareVersion(manifest.version,deployed.get(spec.id))>0,`${slug} must supersede its deployed version`);
+  }
+});
+
+test('session trajectory v3 package does not carry its retired desktop declaration',async()=>{
+  const root=fileURLToPath(new URL('../plugins/session-trajectory/',import.meta.url));
+  const result=await pack(root);
+  const archive=await JSZip.loadAsync(result.bytes);
+  assert.equal(result.name,'session-trajectory');
+  assert.equal(archive.file('session-trajectory/ui/desktop.json'),null);
+  assert.ok(archive.file('session-trajectory/ui/trajectory.html'));
+});
+
+function compareVersion(left,right){
+  const a=left.split('.').map(Number),b=right.split('.').map(Number);
+  for(let index=0;index<3;index++)if(a[index]!==b[index])return a[index]-b[index];
+  return 0;
+}
 test('rejects missing MCP server script',()=>fixture(async dir=>{const m=JSON.parse(await (await import('node:fs/promises')).readFile(join(dir,'.bobannomi-plugin/plugin.json')));m.components={mcpServers:['./mcp.json']};await writeFile(join(dir,'.bobannomi-plugin/plugin.json'),JSON.stringify(m));await writeFile(join(dir,'mcp.json'),JSON.stringify({servers:{demo:{command:'node',args:['missing.mjs']}}}));await assert.rejects(pack(dir),/Missing/);}));
 
 test('packages directory components used by research and office plugins',()=>fixture(async dir=>{

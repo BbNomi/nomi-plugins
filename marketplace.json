@@ -3,45 +3,40 @@
     {
       "id": "dev.vykor.xerj-search",
       "category": "development",
-      "localPath": "plugins/xerj-search"
+      "localPath": "plugins/xerj-search",
+      "requires": { "host": ">=1.2.54" }
     },
     {
       "id": "dev.vykor.github",
       "category": "development",
-      "localPath": "plugins/github"
+      "localPath": "plugins/github",
+      "requires": { "host": ">=1.2.54" }
     },
     {
       "id": "dev.vykor.excalidraw",
       "category": "productivity",
       "localPath": "plugins/excalidraw",
       "requires": {
-        "host": ">=1.2.50"
+        "host": ">=1.2.54"
       }
     },
     {
       "id": "vykor.knowledge-work",
       "category": "productivity",
-      "localPath": "plugins/knowledge-work"
+      "localPath": "plugins/knowledge-work",
+      "requires": { "host": ">=1.2.54" }
     },
     {
       "id": "vykor.office-work",
       "category": "productivity",
-      "localPath": "plugins/office-work"
+      "localPath": "plugins/office-work",
+      "requires": { "host": ">=1.2.54" }
     },
     {
       "id": "example.session-trajectory",
       "category": "productivity",
-      "localPath": "plugins/session-trajectory"
-    },
-    {
-      "id": "example.workbench-slots",
-      "category": "productivity",
-      "localPath": "plugins/workbench-slots"
-    },
-    {
-      "id": "example.sancun-dongtian",
-      "category": "productivity",
-      "localPath": "plugins/sancun-dongtian"
+      "localPath": "plugins/session-trajectory",
+      "requires": { "host": ">=1.2.54" }
     }
   ]
 }

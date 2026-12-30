@@ -42,7 +42,7 @@ test('official build records actual market commit and excludes ignored stale out
  assert.deepEqual(index.plugins[0].source,{repository:'https://github.com/BbNomi/nomi-plugins',commit,path:'plugins/test-plugin'});
  assert.equal(index.plugins[0].artifact.url,'https://github.com/BbNomi/nomi-plugins/releases/download/test-plugin-v1.0.0/test-plugin-1.0.0.zip');
  assert.equal(index.plugins[0].localPath,undefined,'authoring-only fields must not enter public schema');
- assert.deepEqual(index.plugins[0].requires,{host:'>=1.2.20'});
+ assert.deepEqual(index.plugins[0].requires,{host:'>=1.2.54'});
  const zip=await JSZip.loadAsync(await readFile(join(root,'dist','test-plugin-1.0.0.zip')));
  assert.ok(zip.file('test-plugin/.bobannomi-plugin/plugin.json'));
  assert.equal(zip.file('test-plugin/.vykor-plugin/plugin.json'),null);
@@ -70,7 +70,7 @@ test('static desktop plugins use the market host baseline',()=>fixture(async({ro
  succeeds(run('build.mjs',root));
  const catalog=JSON.parse(await readFile(join(root,'dist','marketplace.json')));
  assert.deepEqual(catalog.plugins[0].componentTypes,['desktop']);
- assert.deepEqual(catalog.plugins[0].requires,{host:'>=1.2.20'});
+ assert.deepEqual(catalog.plugins[0].requires,{host:'>=1.2.54'});
 }));
 
 test('a plugin can declare a higher minimum host version',()=>fixture(async({root})=>{
@@ -86,6 +86,41 @@ test('a plugin can declare a higher minimum host version',()=>fixture(async({roo
  const rejected=run('build.mjs',root);
  assert.notEqual(rejected.status,0);
  assert.match(rejected.stderr,/Invalid requires\.host/);
+}));
+
+test('v3 build and verification keep the archive slug while exposing the display name',()=>fixture(async({root,plugin})=>{
+ const manifestFile=join(plugin,'.bobannomi-plugin/plugin.json');
+ const manifest=JSON.parse(await readFile(manifestFile,'utf8'));
+ manifest.schemaVersion=3;manifest.id='test.test-plugin';manifest.name='示例插件';manifest.version='2.0.0';
+ await writeFile(manifestFile,JSON.stringify(manifest));
+ const inventoryFile=join(root,'marketplace.json');
+ const inventory=JSON.parse(await readFile(inventoryFile,'utf8'));
+ inventory.plugins[0].id=manifest.id;
+ await writeFile(inventoryFile,JSON.stringify(inventory));
+ succeeds(run('build.mjs',root));
+ const index=JSON.parse(await readFile(join(root,'dist/marketplace.json'),'utf8'));
+ assert.equal(index.plugins[0].name,'test-plugin');
+ assert.equal(index.plugins[0].displayName,'示例插件');
+ assert.match(index.plugins[0].artifact.url,/test-plugin-2\.0\.0\.zip$/);
+ const zip=await JSZip.loadAsync(await readFile(join(root,'dist/test-plugin-2.0.0.zip')));
+ assert.ok(zip.file('test-plugin/.bobannomi-plugin/plugin.json'));
+ assert.equal(zip.file('示例插件/.bobannomi-plugin/plugin.json'),null);
+ succeeds(run('verify.mjs',root));
+}));
+
+test('v3 official directory and archive slug must match the stable plugin ID suffix',()=>fixture(async({root,plugin})=>{
+ const manifestFile=join(plugin,'.bobannomi-plugin/plugin.json');
+ const manifest=JSON.parse(await readFile(manifestFile,'utf8'));
+ manifest.schemaVersion=3;manifest.id='test.different-slug';manifest.name='示例插件';manifest.version='2.0.0';
+ await writeFile(manifestFile,JSON.stringify(manifest));
+ const inventoryFile=join(root,'marketplace.json');
+ const inventory=JSON.parse(await readFile(inventoryFile,'utf8'));
+ inventory.plugins[0].id=manifest.id;
+ await writeFile(inventoryFile,JSON.stringify(inventory));
+ const result=run('build.mjs',root);
+ assert.notEqual(result.status,0,result.stdout);
+ assert.match(result.stderr,/slug.*directory|directory.*slug/i);
+ await assert.rejects(access(join(root,'dist/different-slug-2.0.0.zip')));
 }));
 
 test('uncommitted official changes build as previews and cannot publish',()=>fixture(async({root,plugin,commit})=>{
